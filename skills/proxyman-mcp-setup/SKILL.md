@@ -323,6 +323,8 @@ Verification sequence:
 
 Successful setup means the agent can see Proxyman tools and `get_version` returns a Proxyman app/bridge response.
 
+Tool availability can vary by platform and build. Treat the live tool list as authoritative. In particular, macOS system proxy control, Apple Terminal/iTerm/Ghostty injection, `.app` Electron injection, and bridge app-control tools are macOS-oriented; do not offer them on Windows or Linux unless that server exposes an applicable schema.
+
 ## Troubleshooting
 
 | Error | Meaning | Action |
