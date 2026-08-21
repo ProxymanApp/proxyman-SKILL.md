@@ -194,6 +194,8 @@ Proxyman can capture different targets in different ways. Ask what the user want
 - Localhost traffic may need Reverse Proxy because many clients bypass the system proxy for localhost.
 - iOS apps behind VPNs may need Atlantis instead of classic proxy capture.
 
+Use `proxyman-https-capture` for the target-specific routing, certificate, SSL Proxying, verification, and rollback workflow. Installation alone does not configure every target.
+
 ## macOS Helper Tool
 
 The Helper Tool is macOS-only. Install it when the user wants Proxyman to override system proxy settings reliably across network interfaces, or when system proxy automation fails because privileged network settings are required.
@@ -217,7 +219,7 @@ Preferred sequence:
 3. Use `get_certificate_status`.
 4. If HTTPS decryption is needed and the certificate is missing or untrusted, use `install_certificate` through MCP or Proxyman's Certificate menu.
 
-Without MCP, guide the user to Proxyman's in-app Certificate menu and choose the setup path for the target platform.
+Without MCP, guide the user to Proxyman's in-app Certificate menu and choose the setup path for the target platform. Use `proxyman-https-capture` rather than applying a desktop root certificate to every target indiscriminately.
 
 On Windows, automatic certificate installation may show a UAC prompt and can use an elevated `certutil` flow. On Linux, automatic trust-store installation is designed for Ubuntu/Debian, Fedora/RHEL, openSUSE/SUSE, and Arch-family systems; unsupported distros may require manual trust-store commands from the Proxyman UI.
 
@@ -236,6 +238,8 @@ After Proxyman is installed and running, offer to configure MCP:
 ```text
 Proxyman is installed and running. The next step is to connect your AI agent to Proxyman MCP so it can inspect traffic, manage rules, install certificates when needed, and use Proxyman setup guidance. Use the proxyman-mcp-setup skill next.
 ```
+
+If the user's next goal is activation, use `proxyman-license-management`. Do not ask them to paste a license key into chat.
 
 ## Troubleshooting
 

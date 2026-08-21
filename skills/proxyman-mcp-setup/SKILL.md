@@ -26,6 +26,7 @@ Proxyman MCP has two local pieces:
 1. The AI agent launches Proxyman's bundled `mcp-server` executable over stdio.
 2. The bridge reads `mcp-handshake.json` from Proxyman's app data folder.
 3. The bridge forwards tool calls to the running app at `http://127.0.0.1:<ephemeral-port>/mcp` with a bearer token from the handshake file.
+4. The bridge belongs to one client session and exits when the client's stdin reaches EOF. The MCP client should launch it again for the next session.
 
 Do not hardcode the HTTP port or token. The app regenerates them.
 
@@ -110,6 +111,8 @@ sleep 10
 ```
 
 Ask the user to open Proxyman Settings > MCP and enable "MCP Server". If the MCP toggle is locked, the user must authorize the plan/license required by their Proxyman build.
+
+If a bundled `proxyman-cli` is already available, it can persist the same state even while Proxyman is closed. Read `proxyman-cli mcp --help` from that installed build, then use its `mcp on` action only when the user asked to enable MCP. Launch Proxyman afterward before expecting operational MCP calls. Use `proxyman-cli` skill for executable discovery and exact syntax; do not guess flags from this setup guide.
 
 Keep "Redact Sensitive Data Before Sending to AI" enabled unless the user explicitly wants raw headers, cookies, query strings, or bodies sent to the agent.
 
@@ -334,8 +337,13 @@ Tool availability can vary by platform and build. Treat the live tool list as au
 | `Cannot connect to Proxyman` | App is closed or MCP server stopped. | Open Proxyman and confirm MCP status. |
 | Linux bridge path is missing | The AppImage has not prepared `mcp-server` in the config folder yet. | Launch Proxyman, enable Settings > MCP, restart Proxyman, then check `${XDG_CONFIG_HOME:-$HOME/.config}/Proxyman/bin/mcp-server`. |
 | Agent has no Proxyman tools | Config path is wrong or agent was not reloaded. | Re-check `BRIDGE_PATH`, config file, and restart the agent. |
-| User sees no traffic after setup | MCP is connected but capture is not configured. | Use `proxyman-traffic-debugging` and start with `get_proxy_status`. |
+| User sees no traffic after setup | MCP is connected but target capture is not configured. | Use `proxyman-https-capture`, then inspect with `proxyman-traffic-debugging`. |
 
 ## Next Step
 
-Once `get_version` and `get_proxy_status` work, use `proxyman-traffic-debugging` for traffic inspection, setup diagnosis, rule creation, Compose, WebSocket debugging, certificates, and Proxyman MCP operations.
+Once `get_version` and `get_proxy_status` work:
+
+- use `proxyman-traffic-debugging` for the complete MCP operation surface;
+- use `proxyman-https-capture` for device, emulator, browser, runtime, and framework routing/trust setup;
+- use `proxyman-debugging-tools` for current official feature documentation;
+- use `proxyman-cli` for version-matched shell automation.

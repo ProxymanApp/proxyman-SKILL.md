@@ -1,14 +1,14 @@
 # Proxyman Agent Skills
 
-Official agent skills for [Proxyman](https://proxyman.com), a web debugging proxy for inspecting, replaying, and debugging HTTP, HTTPS, WebSocket, and app traffic.
+Official agent skills for [Proxyman](https://proxyman.com), a web debugging proxy for inspecting, replaying, and debugging HTTP, HTTPS, WebSocket, device, and application traffic.
 
-These skills help AI coding agents install Proxyman, connect to Proxyman MCP, and use Proxyman's MCP tools correctly. Proxyman MCP controls a running local Proxyman app; it is not a cloud API.
+The bundle covers installation, every macOS App Settings tab, certificate lifecycle and recovery, MCP connection and all current MCP operations, live documentation lookup, debugging-tool workflows, licensing, `proxyman-cli`, and HTTPS capture across devices and runtimes. Proxyman MCP controls a running local app through its bundled stdio bridge; it is not a cloud API.
+
+See [coverage and maintenance evidence](COVERAGE.md) for the requirement-by-requirement audit.
 
 ## Installation
 
-### Quick install with skills.sh
-
-Install all Proxyman skills:
+Install all skills:
 
 ```bash
 npx skills add ProxymanApp/proxyman-SKILL.md/skills
@@ -18,56 +18,72 @@ Install one skill:
 
 ```bash
 npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-download-setup
+npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-app-settings
+npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-certificates-recovery
 npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-mcp-setup
 npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-traffic-debugging
+npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-debugging-tools
+npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-license-management
+npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-cli
+npx skills add ProxymanApp/proxyman-SKILL.md --skill proxyman-https-capture
 ```
 
-### Manual setup
-
-Clone this repository:
+For manual installation, clone the repository and copy the desired folders under `skills/` into the agent's skills directory:
 
 ```bash
 git clone https://github.com/ProxymanApp/proxyman-SKILL.md.git
 ```
 
-Then copy the folders under `skills/` into your agent's skills directory.
+Restart or reload the agent afterward.
 
 | Agent | Skills directory |
-|-------|------------------|
+|---|---|
 | OpenAI Codex CLI | `~/.codex/skills/` |
-| Claude Code | `~/.claude/skills/` |
-| Claude Desktop | `~/.claude/skills/` |
+| Claude Code/Desktop | `~/.claude/skills/` |
 | Cursor | `~/.cursor/skills/` |
-| GitHub Copilot CLI | `~/.copilot/skills/` |
-| GitHub Copilot in VS Code | `~/.copilot/skills/` |
-
-Example:
-
-```bash
-mkdir -p ~/.codex/skills
-cp -R skills/* ~/.codex/skills/
-```
-
-Each skill folder must contain its `SKILL.md` file. Restart or reload your agent after copying the files.
+| GitHub Copilot CLI/VS Code | `~/.copilot/skills/` |
 
 ## Skills
 
-| Skill | Description |
-|-------|-------------|
+| Skill | Use it for |
+|---|---|
 | [`proxyman-download-setup`](skills/proxyman-download-setup/SKILL.md) | Download, install, launch, and prepare Proxyman on macOS, Windows, or Linux. |
-| [`proxyman-mcp-setup`](skills/proxyman-mcp-setup/SKILL.md) | Connect your coding agent to Proxyman MCP using the bundled stdio bridge. |
-| [`proxyman-traffic-debugging`](skills/proxyman-traffic-debugging/SKILL.md) | Use Proxyman MCP for traffic debugging and full MCP operations: flows, rules, Compose, WebSocket, certificates, setup guidance, exports, and automation. |
+| [`proxyman-app-settings`](skills/proxyman-app-settings/SKILL.md) | Audit, explain, and safely change every current macOS Settings tab, including build/license limitations and GUI-only boundaries. |
+| [`proxyman-certificates-recovery`](skills/proxyman-certificates-recovery/SKILL.md) | Install/trust generated or custom roots, manage custom server/client identities, capture diagnostics, and safely use Help-menu recovery actions including Factory Reset. |
+| [`proxyman-mcp-setup`](skills/proxyman-mcp-setup/SKILL.md) | Connect an agent to the bundled stdio MCP bridge and troubleshoot handshake/tool discovery. |
+| [`proxyman-traffic-debugging`](skills/proxyman-traffic-debugging/SKILL.md) | Inspect traffic and operate the complete current MCP surface: all 70 reviewed actions, resources, and prompts. |
+| [`proxyman-debugging-tools`](skills/proxyman-debugging-tools/SKILL.md) | Fetch current official docs and deeply guide Breakpoint, Map Local/Remote, Scripting, Compose/Repeat, Protobuf, Network Conditions, Reverse Proxy, and TLS Key Logging with exact interface boundaries. |
+| [`proxyman-license-management`](skills/proxyman-license-management/SKILL.md) | Activate/unlink the current device and manage remote devices, seats, transfers, and renewal safely. |
+| [`proxyman-cli`](skills/proxyman-cli/SKILL.md) | Discover installed CLI syntax and automate proxy, MCP, configuration, logs, certificates, and rules. |
+| [`proxyman-https-capture`](skills/proxyman-https-capture/SKILL.md) | Configure and verify HTTPS capture for devices/runtimes/containers and choose or integrate Atlantis for controlled apps. |
 
-## Which skill should I use?
+## Routing
 
-- Use `proxyman-download-setup` if Proxyman is not installed yet.
-- Use `proxyman-mcp-setup` if Proxyman is installed but your agent cannot see Proxyman MCP tools.
-- Use `proxyman-traffic-debugging` after MCP is connected and you want your agent to inspect traffic, diagnose missing capture, create rules, replay requests, or operate Proxyman through MCP.
+- Proxyman is absent: `proxyman-download-setup`.
+- The user asks where an App Setting lives, what it changes, why it is locked, or wants a Settings audit/change: `proxyman-app-settings`.
+- The user needs generated/custom root trust, custom server/client certificates, Debug Mode, Reset Network Proxy, or Factory Reset: `proxyman-certificates-recovery`.
+- Proxyman is installed but MCP tools are missing: `proxyman-mcp-setup`.
+- The user wants the agent to inspect/change Proxyman through MCP: `proxyman-traffic-debugging`.
+- The user asks how a Proxyman tool works or needs the latest official guide: `proxyman-debugging-tools`.
+- The user needs license activation, unlink, remote revoke, or License Manager: `proxyman-license-management`.
+- The user wants a shell command or scripted operation: `proxyman-cli`.
+- The user needs traffic from a device, emulator, app, runtime, or container to appear and decrypt: `proxyman-https-capture`.
 
-## Requirements
+Skills can work together. For example, use HTTPS Capture to configure an Android emulator, then Traffic Debugging to verify its flows and create a Map Local rule.
 
-- Proxyman must be installed and running before MCP tools can work.
-- In Proxyman, open Settings > MCP and enable MCP Server.
-- MCP uses Proxyman's bundled stdio bridge, not a cloud API or a fixed HTTP URL.
-- On Windows, the bridge is normally `mcp-server.exe` beside `Proxyman.exe`; on Linux AppImage builds, launch Proxyman once so it can prepare `${XDG_CONFIG_HOME:-$HOME/.config}/Proxyman/bin/mcp-server`.
-- Keep "Redact Sensitive Data Before Sending to AI" enabled unless you explicitly need raw secrets in MCP output.
+## Requirements And Safety
+
+- Proxyman must be installed and running before operational MCP tools work.
+- Enable Settings > MCP > MCP Server, or use the installed `proxyman-cli mcp` hierarchy after reading version-matched help.
+- Configure agents with Proxyman's bundled stdio bridge, not a fixed HTTP URL or the main app executable.
+- Treat live `tools/list`, resources/prompts discovery, and installed CLI help as authoritative for schemas and syntax.
+- Treat the installed Settings UI as authoritative for preferences; the reviewed MCP server is not a generic App Settings API.
+- Treat certificate/private-key imports, trust changes, Debug Mode output, and Factory Reset as sensitive; preserve required sources and backups outside Proxyman-managed folders before destructive recovery.
+- Keep **Redact Sensitive Data Before Sending to AI** enabled unless raw data is explicitly required and approved.
+- MCP preview redaction does not sanitize original HAR/Proxyman log exports.
+- Fetch `https://docs.proxyman.com/llms.txt` and its linked Markdown pages when current product behavior matters.
+- License keys, TLS session-key logs, portal access links, proxy credentials, certificate passwords, and captured secrets must not be stored in skills, commands, logs, or reports.
+
+## Plugin Packaging
+
+This directory is a self-contained skill bundle and can be placed under a Codex plugin's `skills/` directory. The plugin still needs to configure or document the local Proxyman MCP bridge separately; packaging these skills does not embed the Proxyman app, bridge executable, license, or a running MCP connection.
