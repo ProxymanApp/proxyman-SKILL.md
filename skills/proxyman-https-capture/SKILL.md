@@ -1,11 +1,6 @@
 ---
-name: proxyman-https-capture
-description: >
-  Configure and troubleshoot Proxyman HTTPS capture for macOS, Windows, Linux,
-  iPhone/iPad/Vision Pro, Apple simulators, tvOS/watchOS, Android devices and
-  emulators including adb/Magisk, browsers, Node.js, Python, Ruby, Go, Java, Rust,
-  React Native, Flutter, Docker, Electron, Next.js, and HTTP clients through GUI
-  or MCP guidance, plus Atlantis instrumentation for controlled apps.
+name: "proxyman-https-capture"
+description: "Configure and troubleshoot Proxyman HTTPS capture across desktop systems, Apple and Android devices or simulators, browsers, runtimes, containers, frameworks, and HTTP clients, including Atlantis instrumentation for controlled apps."
 ---
 
 # Proxyman HTTPS Capture

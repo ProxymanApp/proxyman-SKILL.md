@@ -1,10 +1,6 @@
 ---
-name: proxyman-download-setup
-description: >
-  Download, install, launch, and prepare Proxyman from scratch on macOS, Windows,
-  or Linux. Use this skill when Proxyman is not installed, the user asks to install
-  Proxyman, download Proxyman, get started with Proxyman, set up Proxyman from zero,
-  or prepare Proxyman before configuring MCP.
+name: "proxyman-download-setup"
+description: "Download, install, launch, and prepare Proxyman on macOS, Windows, or Linux. Use when Proxyman is absent or the user asks to install, download, start, or prepare Proxyman before MCP configuration."
 ---
 
 # Proxyman Download & Setup

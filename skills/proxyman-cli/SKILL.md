@@ -1,10 +1,6 @@
 ---
-name: proxyman-cli
-description: >
-  Discover and use the installed proxyman-cli safely for proxy control, MCP state,
-  license activation/unlink, config import/export, logs, certificates, rules, and
-  debugging-tool automation. Use when the user asks for a Proxyman shell command,
-  scriptable workflow, CI-style operation, CLI help, or a command that MCP does not execute.
+name: "proxyman-cli"
+description: "Discover and safely use the installed proxyman-cli for proxy control, MCP state, licenses, configuration, logs, certificates, rules, and debugging-tool automation. Use for Proxyman shell commands, scripts, CLI help, or operations that MCP does not execute."
 ---
 
 # Proxyman CLI

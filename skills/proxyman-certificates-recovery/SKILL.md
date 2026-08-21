@@ -1,11 +1,6 @@
 ---
-name: proxyman-certificates-recovery
-description: >
-  Safely manage Proxyman certificates and destructive recovery workflows on
-  macOS. Use to install and trust the generated Proxyman root CA, import or
-  replace custom root/server/client certificates, diagnose with Copy Debug Info
-  or Debug Mode, reset the system proxy, or plan and perform Factory Reset.
-  Do not use for ordinary display preferences or device-specific CA setup.
+name: "proxyman-certificates-recovery"
+description: "Safely manage Proxyman certificates and destructive recovery workflows on macOS. Use for generated or custom root certificates, custom server or client certificates, Copy Debug Info, Debug Mode, Reset Network Proxy, or Factory Reset. Do not use for ordinary display preferences or device-specific CA setup."
 ---
 
 # Proxyman Certificates And Recovery

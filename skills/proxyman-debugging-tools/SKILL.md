@@ -1,12 +1,6 @@
 ---
-name: proxyman-debugging-tools
-description: >
-  Find and explain current Proxyman debugging tools using official documentation,
-  then provide step-by-step GUI, MCP, and CLI workflows where supported. Use for
-  questions about Breakpoint, Map Local/Remote, Scripting, Compose, Repeat,
-  Protobuf, TLS Key Logging, Reverse Proxy, Network Conditions, WebSocket,
-  filters, exports, certificates, or any Proxyman feature whose latest behavior
-  or setup guide must be verified.
+name: "proxyman-debugging-tools"
+description: "Find and explain current Proxyman debugging tools using official documentation, with GUI, MCP, and CLI workflows where supported. Use for Breakpoint, Map Local or Remote, Scripting, Compose, Repeat, Protobuf, TLS Key Logging, Reverse Proxy, Network Conditions, WebSocket, filters, exports, certificates, and other Proxyman feature guides."
 ---
 
 # Proxyman Debugging Tools And Documentation

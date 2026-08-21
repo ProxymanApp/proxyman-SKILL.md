@@ -1,10 +1,6 @@
 ---
-name: proxyman-license-management
-description: >
-  Safely activate, unlink, revoke, transfer, and manage Proxyman licenses and
-  device seats. Use when the user asks about a license key, activation failure,
-  deactivation, License Manager, old devices, purchase email, seat assignment,
-  renewal, corporate proxy activation, or moving a Proxyman license to a new device.
+name: "proxyman-license-management"
+description: "Safely activate, unlink, revoke, transfer, and manage Proxyman licenses and device seats. Use for license keys, activation failures, deactivation, License Manager, old devices, purchase emails, seat assignment, renewal, corporate proxy activation, or moving a license."
 ---
 
 # Proxyman License Management

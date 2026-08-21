@@ -1,10 +1,6 @@
 ---
-name: proxyman-mcp-setup
-description: >
-  Connect an AI coding agent to Proxyman MCP. Use this skill when Proxyman is
-  installed but the agent cannot see Proxyman MCP tools, the user asks to set up
-  Proxyman MCP, configure Codex, Claude, Cursor, VS Code, Copilot, or troubleshoot
-  missing Proxyman MCP tools, handshake errors, or "tool not found" issues.
+name: "proxyman-mcp-setup"
+description: "Connect an AI coding agent to Proxyman MCP. Use when Proxyman is installed but the agent cannot see tools, or when configuring Codex, Claude, Cursor, VS Code, or Copilot and troubleshooting bridge, handshake, or tool-discovery errors."
 ---
 
 # Proxyman MCP Setup

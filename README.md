@@ -6,6 +6,9 @@ The bundle covers installation, every macOS App Settings tab, certificate lifecy
 
 See [coverage and maintenance evidence](COVERAGE.md) for the requirement-by-requirement audit.
 
+## Plugin
+- ✅ Install Proxyman Plugin at [OpenAI Marketplace](https://chatgpt.com/plugins/plugins_6a88afab118c8191970bbc714223ff14).
+
 ## Installation
 
 Install all skills:
@@ -87,3 +90,7 @@ Skills can work together. For example, use HTTPS Capture to configure an Android
 ## Plugin Packaging
 
 This directory is a self-contained skill bundle and can be placed under a Codex plugin's `skills/` directory. The plugin still needs to configure or document the local Proxyman MCP bridge separately; packaging these skills does not embed the Proxyman app, bridge executable, license, or a running MCP connection.
+
+The production Proxyman plugin is available on [ChatGPT](https://chatgpt.com/plugins/plugins_6a88afab118c8191970bbc714223ff14).
+
+The publishable plugin source is available at [`plugins/proxyman`](plugins/proxyman). It is a skills-only package with a public-ready manifest and Proxyman brand asset. See [`SUBMISSION.md`](SUBMISSION.md) for the marketplace listing, starter prompts, reviewer tests, release notes, and the remaining OpenAI Platform submission checks.

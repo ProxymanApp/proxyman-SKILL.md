@@ -1,0 +1,42 @@
+{
+  "name": "proxyman",
+  "version": "1.0.0",
+  "description": "Official workflows for capturing, inspecting, and debugging network traffic with Proxyman.",
+  "author": {
+    "name": "Proxyman LLC",
+    "email": "support@proxyman.com",
+    "url": "https://proxyman.com"
+  },
+  "homepage": "https://proxyman.com",
+  "repository": "https://github.com/ProxymanApp/proxyman-SKILL.md",
+  "keywords": [
+    "proxyman",
+    "http",
+    "https",
+    "websocket",
+    "network-debugging",
+    "proxy"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Proxyman",
+    "shortDescription": "Debug HTTP and HTTPS traffic",
+    "longDescription": "Install, configure, and use Proxyman to capture, inspect, replay, and modify traffic across desktop apps, mobile devices, runtimes, and containers. Includes safe workflows for certificates, MCP, CLI, debugging rules, settings, and licensing.",
+    "developerName": "Proxyman LLC",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://proxyman.com",
+    "privacyPolicyURL": "https://proxyman.com/privacy",
+    "termsOfServiceURL": "https://proxyman.com/terms-of-use",
+    "defaultPrompt": [
+      "Help me capture and decrypt HTTPS traffic with Proxyman.",
+      "Inspect failed API requests in Proxyman and explain the cause.",
+      "Create a safe Proxyman debugging rule for this endpoint."
+    ],
+    "composerIcon": "./assets/proxyman.png",
+    "logo": "./assets/proxyman.png"
+  }
+}

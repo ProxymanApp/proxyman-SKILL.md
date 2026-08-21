@@ -1,11 +1,6 @@
 ---
-name: proxyman-app-settings
-description: >
-  Inspect, explain, audit, and safely change Proxyman macOS App Settings across
-  General, Workspace, Appearance, Privacy, Tools, GitHub, Products, MCP, and
-  Advanced. Use when a user asks where a Proxyman preference lives, what it
-  does, why it is locked or ineffective, or wants a settings change or review.
-  Do not use for configuring individual debugging-tool rules.
+name: "proxyman-app-settings"
+description: "Inspect, explain, audit, and safely change Proxyman macOS App Settings. Use when a user asks where a preference lives, what it does, why it is locked or ineffective, or requests a settings change or review. Do not use for individual debugging-tool rules."
 ---
 
 # Proxyman App Settings

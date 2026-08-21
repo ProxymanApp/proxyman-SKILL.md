@@ -1,12 +1,6 @@
 ---
-name: proxyman-traffic-debugging
-description: >
-  Use Proxyman MCP to inspect and debug HTTP, HTTPS, and WebSocket traffic and
-  operate the complete Proxyman MCP surface. Use when the user wants Proxyman to
-  inspect flows, diagnose an API,
-  filter or export traffic, replay requests, use Compose, manage debugging rules,
-  inspect WebSockets, control recording/proxy/certificates, generate code, run
-  guided setup, or perform any other action through Proxyman MCP.
+name: "proxyman-traffic-debugging"
+description: "Use Proxyman MCP to inspect and debug HTTP, HTTPS, and WebSocket traffic and operate the complete Proxyman MCP surface. Use for flows, API diagnosis, filtering, export, replay, Compose, debugging rules, WebSockets, recording, proxy and certificate control, code generation, or guided setup."
 ---
 
 # Proxyman Traffic Debugging And MCP Operations
