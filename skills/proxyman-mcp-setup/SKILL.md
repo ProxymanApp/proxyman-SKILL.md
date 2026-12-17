@@ -11,7 +11,7 @@ Configure an agent to talk to Proxyman MCP through Proxyman's bundled stdio brid
 
 1. This skill is shell-first. MCP tools may not be connected yet.
 2. Do not use API-key or direct HTTP MCP configuration. Proxyman MCP uses a local stdio bridge executable.
-3. Proxyman must be installed, running, and have Settings > MCP > MCP Server enabled before verification can pass.
+3. Windowed use needs Proxyman running with Settings > MCP enabled. On supported macOS builds, headless bridge startup can launch it without that switch; `proxyman-cli mcp off` must not lock MCP. Discover availability before promising headless support.
 4. Preserve existing MCP server entries in agent config files. Add or update only the `proxyman` entry.
 5. Prefer the exact command shown in Proxyman Settings > MCP when the app exposes one.
 
@@ -78,10 +78,19 @@ If Proxyman is not installed, stop and use `proxyman-download-setup`.
 
 ### macOS
 
+For windowed use, launch Proxyman and wait for its MCP status before verification:
+
 ```bash
 open -a "Proxyman"
-sleep 10
 ```
+
+For a no-window request on supported macOS builds (public headless support: 26.6.0+), first read `docs://automation/headless` if exposed, otherwise the official [Headless Mode](https://proxyman.com/docs/mcp/headless.md) page. Configure the verified bridge path with `args: ["--headless"]` (Codex TOML: `args = ["--headless"]`). The first tool needing the app starts it; `open_proxyman` accepts `headless: true` and defaults to true with that bridge flag, false otherwise.
+
+Discover live tools first. `open_proxyman` waits for MCP but its `proxy_listening` / `proxy_error` must still be checked. Already-windowed apps are reused, not hidden; `headless: false` shows a headless instance's window. A bridge-started instance quits when unused by all MCP sessions unless its window was opened. A separately shell-started instance has its own lifetime.
+
+Without a usable bridge launch tool, use the installed app binary `/Applications/Proxyman.app/Contents/MacOS/Proxyman --headless` only after verifying its path and user approval, or use the GUI. Do not pass headless arguments via `open -a` to an already running app.
+
+Headless startup records without changing the system proxy. Default allow-all access can expose the listening proxy to the LAN; inspect `get_settings` and agree on access scope before capture. No-UI does not approve macOS prompts: relay any `nextStep`, obtain user action for trust/Helper Tool/Network Extension, and verify status afterward. No-dialog `install_certificate` mode `generate_only` is untrusted and still needs authorized client-specific trust.
 
 ### Windows (PowerShell)
 
@@ -106,7 +115,7 @@ fi
 sleep 10
 ```
 
-Ask the user to open Proxyman Settings > MCP and enable "MCP Server". If the MCP toggle is locked, the user must authorize the plan/license required by their Proxyman build.
+For windowed use, ask the user to enable Settings > MCP > MCP Server if needed. For headless use the switch need not be on, but a CLI/organization `mcp off` lock must be resolved with authorization. Inspect `get_license_status` when available rather than assuming an activation requirement.
 
 If a bundled `proxyman-cli` is already available, it can persist the same state even while Proxyman is closed. Read `proxyman-cli mcp --help` from that installed build, then use its `mcp on` action only when the user asked to enable MCP. Launch Proxyman afterward before expecting operational MCP calls. Use `proxyman-cli` skill for executable discovery and exact syntax; do not guess flags from this setup guide.
 
@@ -314,8 +323,8 @@ Restart or reload the agent after changing config.
 
 Verification sequence:
 
-1. Confirm Proxyman is running.
-2. Confirm Settings > MCP shows the server running.
+1. Confirm Proxyman is running, or the authorized headless bridge starts it.
+2. Confirm windowed Settings > MCP shows the server running, or headless MCP responds without an organization lock.
 3. Ask the agent to list MCP tools/resources/prompts if it supports discovery.
 4. Call `get_version`.
 5. Call `get_proxy_status`.
@@ -325,6 +334,10 @@ Successful setup means the agent can see Proxyman tools and `get_version` return
 Tool availability can vary by platform and build. Treat the live tool list as authoritative. In particular, macOS system proxy control, Apple Terminal/iTerm/Ghostty injection, `.app` Electron injection, and bridge app-control tools are macOS-oriented; do not offer them on Windows or Linux unless that server exposes an applicable schema.
 
 ## Troubleshooting
+
+### Free MCP Allowance
+
+Discover read-only `get_license_status`: it returns `mcp_free_tool_calls` (`limit`, `used`, `remaining`) on Free and does not consume the allowance. Pro has no MCP call limit. Low allowance appears as a Free notice; exhaustion is an explicit limit error, not missing-tool/handshake failure. Tell the user; never restart/quit to reset it or activate without authorization. `quit_proxyman` is refused at the limit, and bridge-started headless counts continue across instances used within the last hour. Use `proxyman-license-management` for account actions. If the lookup tool is absent, report the unavailable quota rather than inventing a number.
 
 | Error | Meaning | Action |
 |-------|---------|--------|

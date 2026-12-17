@@ -13,7 +13,8 @@ Official entry pages: [License](https://docs.proxyman.com/license) and [License 
 | Activate many managed Macs | User/organization-run `proxyman-cli`, after live help | Keep key injection in approved deployment tooling outside the agent transcript and tool calls. |
 | Unlink the current available device | GUI, or CLI with confirmation | The local device can remove its own activation. |
 | Remove/revoke an unavailable or old device | License Manager | The local CLI cannot operate a different device. |
-| Inspect purchase/expiry/seat/device state | License Manager | Portal is the account-level source. |
+| Inspect local Pro/edition/expiry/update window or Free MCP allowance | MCP `get_license_status`, or app GUI | Read-only, no activation or license key disclosure; discover availability. |
+| Inspect account-level purchase/seat/device state | License Manager | Local MCP status is not remote account management. |
 | Renew/extend/manage seats or emails | License Manager/current pricing flow | Terms and options are mutable. |
 | Activation behind corporate proxy | GUI External Proxy, then activation | Routes license traffic through the required upstream. |
 

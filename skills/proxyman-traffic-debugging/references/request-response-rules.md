@@ -6,13 +6,13 @@ Use this reference when the user wants the agent to operate these rule families 
 
 | Desired outcome | MCP route | Important boundary |
 |---|---|---|
-| Pause a matching request/response for manual editing | `create_breakpoint` | MCP manages the rule; the paused edit and Execute/Cancel/Abort actions remain in Proxyman's GUI. |
+| Pause and resolve a matching request/response | `create_breakpoint`, `list_pending_breakpoints`, `resolve_breakpoint` | Global Breakpoint must be on; resolve a specific current pause ID, phase and approved action. |
 | Reuse a captured response | `create_map_local_from_flow` | Requires a current flow with the response still available in Proxyman memory. |
 | Return a literal status/body/content type | `create_map_local` | Reviewed MCP does not select arbitrary local files or directories. |
 | Route a request to another server | `create_map_remote` | Confirm destination, TLS, and Host behavior; this changes which system receives the request. |
 | Apply conditional or repeatable JavaScript | `create_scripting_rule` | Read the Scripting resource first and verify runtime behavior on traffic. |
 
-If the user asks for a local file/directory, Breakpoint template, paused-message automation, npm installation, environment permission, or a Map Remote option absent from the live schema, route to the GUI or version-matched CLI instead of approximating it.
+If the user asks for a local file/directory, Breakpoint template, npm installation, environment permission, or an option absent from the live schema, route to the exact GUI operation or supported version-matched CLI instead of approximating it. Discover pause resolution tools before deciding whether MCP can finish a paused message.
 
 ## Establish State Before Any Mutation
 
@@ -46,10 +46,11 @@ Creating Scripting rules auto-enables the global Scripting feature in the review
 2. Inspect existing Breakpoint rules and global Breakpoint state.
 3. Call `create_breakpoint` with a narrow URL and explicit method/subpath scope. Set `enable_request` and `enable_response` to the requested phases; do not rely on both defaulting on.
 4. Verify the returned ID with `list_rules` and enable the global feature only if necessary.
-5. Ask the user to generate a fresh request and interact with the paused Breakpoint window.
-6. After the user executes/cancels/aborts, inspect the completed flow and `summary.debuggingTools`.
+5. Trigger fresh traffic only with permission to send it. Call `list_pending_breakpoints`; select the exact request or response item, checking method, URL and response `flow_id`.
+6. Follow [Resolve One Paused Response](mcp-workflows.md#resolve-one-paused-response): one pause `id`, never `all: true` for a single target. `execute` forwards approved edits; `cancel` sends the original unedited message; `abort` drops/errors. Replacing the response uses execute with edits; sending nothing uses abort. Obtain confirmation for the exact action and values.
+7. Verify the target is no longer pending and inspect the resulting captured flow. Rule creation alone is not task completion.
 
-MCP does not expose the live Breakpoint editor, raw HTTP message, templates, or Execute/Cancel/Abort actions in the reviewed tool surface. Do not claim the breakpoint has completed merely because the rule was created.
+If resolution tools are missing, use the GUI for the precise action. Headless has no window; do not forward the original, replay, disable the rule or bulk-resolve as a substitute. Read `docs://automation/agent-control` for header replacement versus patches, phase-specific fields, and the multipart request-body restriction.
 
 If the request never pauses, verify normal-proxy rather than Atlantis traffic, global/rule state, method, URL, subpaths, match mode, GraphQL operation, and that the request is new. Narrow an overbroad rule before asking the user to resume traffic.
 
@@ -76,12 +77,12 @@ The reviewed MCP does not configure a local file or directory path. If the user 
 
 1. Inspect the source flow and record its current scheme, host, port, path, query, method, Host header, TLS details, and server destination.
 2. Inspect existing Map Remote rules and global state to avoid an overlapping redirect.
-3. Use `create_map_remote` with explicit `from_url` and `to_url`. Set method, `include_paths`, `preserve_host`, and GraphQL operation deliberately.
+3. Use `create_map_remote` with explicit `from_url` and `to_url`. Set method, `include_paths`, `preserve_host`, `preserve_original_url`, and GraphQL operation deliberately.
 4. Default `preserve_host` to false unless the target upstream explicitly expects the original Host. Routing to one host while sending another Host can be intentional virtual-host behavior, but it can also cause rejection.
 5. Re-list, confirm global Map Remote state, and send a fresh request.
 6. Inspect the flow's Debugging Tools/Map URL, final request URL and Host, connection destination, TLS/certificate details, and response.
 
-The reviewed MCP schema accepts a complete destination URL but does not expose the CLI's separate `preserve_original_url` option. Preserve Host and preserve original URL are different behaviors; route to GUI/CLI when the requested semantics cannot be expressed exactly.
+Both `create_map_remote` and `update_map_remote` expose `preserve_original_url`. Set it to true to retain the original URL in captured flows and subsequent rule matching while routing traffic to `to_url`. It defaults to false on creation; omit it on update to preserve the current setting. `preserve_host` separately retains the original HTTP Host header and does not substitute for URL preservation. Discover both fields in the connected schema; if `preserve_original_url` is absent, use the exact supported GUI option or consult version-matched CLI help instead of approximating the requested behavior.
 
 For HTTP-to-HTTPS, HTTPS-to-HTTP, or WebSocket mapping, confirm the live schema accepts the URL forms and verify the actual connection. A rule-list entry alone does not prove protocol, SNI, certificate, or WebSocket handshake success.
 
@@ -106,7 +107,7 @@ For HTTP-to-HTTPS, HTTPS-to-HTTP, or WebSocket mapping, confirm the live schema 
 6. Call `create_scripting_rule` with explicit phase booleans, match scope, and Mock Response state. Fix validation errors rather than weakening the script contract.
 7. Re-list the rule, confirm global state, send a fresh matching request, inspect the result, and ask the user to check the Proxyman Scripting console when runtime behavior differs.
 
-Creation-time validation checks syntax, handler arity/order, and final returns; it does not prove runtime data shapes, file availability, async results, addon compatibility, or the intended upstream behavior.
+Successful creation or validation does not prove runtime data shapes, file availability, async results, addon compatibility, or intended upstream behavior. Verify on authorized traffic.
 
 ### Advanced Scripting Boundaries
 
@@ -115,21 +116,12 @@ Creation-time validation checks syntax, handler arity/order, and final returns; 
 - **Files:** `bodyFilePath` and file APIs resolve on the Proxyman host. Confirm authorization and existence; MCP rule creation does not create the file.
 - **Environment:** the user must grant script environment access in Proxyman. Never log or return secret environment values.
 - **npm/addons:** MCP does not install packages. Proxyman runs JavaScriptCore, so Node built-ins/native modules and incompatible ESM-only packages are not supported merely because npm installed them.
-- **WebSocket:** current Scripting changes URL/handshake headers, not message payloads.
+- **WebSocket:** `async function onWebsocket(context, url, request, response, message)` is read-only after forwarding by default. Editing, dropping or sending requires `modify_websocket_messages: true`; read the resource for the exact contract and reconnect after adding the rule. Do not claim an existing connection uses the new hook.
 - **Multipart/binary:** fetch current versioned docs before generating code and test the actual body type.
 
 ## Multi-Rule Interaction
 
-The reviewed app core evaluates these families in priority order: Map Local, Map Remote, Scripting, then Breakpoint.
-
-- Map Local wins over Map Remote when both match.
-- Map Local/Map Remote may compose with Scripting or Breakpoint; Scripting can compose with Breakpoint.
-- Where Scripting and Breakpoint are both retained, Scripting runs first so the breakpoint sees the scripted request/response.
-- After Map Remote, subsequent Scripting/Breakpoint matching normally uses the mapped URL.
-- When Map Local/Map Remote, Scripting, and Breakpoint all overlap, the reviewed selection branch may retain Scripting instead of Breakpoint. Do not promise a three-tool chain.
-- Map Local and Scripting Mock Response can prevent an upstream request; Map Remote selects a different upstream.
-
-This ordering can change with the app. Verify `summary.debuggingTools` order and observable behavior on a fresh flow before relying on a multi-rule chain.
+Do not infer a fixed multi-rule chain from matching patterns or rule creation order. Map Local and Scripting Mock Response can avoid an upstream request; Map Remote chooses a different destination. Inspect the Debugging Tools summary and observable URL, headers, body and destination on fresh authorized traffic. When combining rules, verify a positive and nearby negative match before relying on the chain; do not promise undocumented ordering.
 
 ## Update, Disable, Delete, And Roll Back
 
@@ -148,4 +140,4 @@ This ordering can change with the app. Verify `summary.debuggingTools` order and
 | Map Local returns defaults | Literal update field group, Content-Type/body, or stale captured-flow ID. |
 | Map Remote returns TLS/host error | Destination scheme/port, Host preservation, connected IP, SNI/certificate, upstream availability. |
 | Script validates but does nothing | Enabled phase, return path, runtime body type, Scripting console, Mock Response state, file/env/addon prerequisite. |
-| Breakpoint rule created but task is unfinished | The user still needs to trigger traffic and interact with the paused GUI. |
+| Breakpoint rule created but task is unfinished | Check global/rule state, trigger authorized traffic, list pending items and resolve only the approved target; use GUI if resolution tools are absent. |

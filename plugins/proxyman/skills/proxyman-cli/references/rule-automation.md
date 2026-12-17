@@ -14,7 +14,9 @@ Use `rules --help` and nested help before every exact command construction. The 
 - `protobuf`
 - `dns-spoofing`
 
-Each family can expose `list`, `get`, `create`, `update`, `delete`, `enable`, and `disable`; availability and required fields vary. Discover the leaf help instead of assuming uniform options.
+CLI 1.11.0 exposes `list`, `get`, `create`, `update`, `delete`, `enable`, and `disable` for these eleven groups; discover installed leaf help rather than assuming future versions match. Create/update accept field flags or `--input <json-file|->`, not both. Update requires a changed field. JSON is the default; parser/input errors exit 2. Omitting the ID from enable/disable targets the whole tool, not a selected rule.
+
+Folder-backed groups (`map-local`, `map-remote`, `breakpoint`, `scripting`) support `--folder <name-or-id>` on create/update/list and nested `folders list|create|rename|delete|enable|disable`. Unknown names on rule create/update create root folders; empty selects root. List includes descendants; empty lists root only. Folder create accepts `--parent`. Nonempty delete requires either `--keep-rules` (promote contents) or `--delete-rules` (delete subtree); confirm exact scope and IDs. Names are exact literals, not slash paths; prefer IDs for duplicates. Discover each leaf help before using these options.
 
 ## Safe CRUD Sequence
 
@@ -77,7 +79,7 @@ For Breakpoint, Map Local, Map Remote, and Scripting, distinguish rule configura
 - Read the current scripting snippet contract.
 - Use canonical positional handlers and required return values.
 - Validate input script path/content handling from help.
-- The reviewed unified CLI reads code from a script file for direct-field creation/update and can set request/response/both phase plus Mock Response. Build exact arguments from installed help.
+- The unified CLI accepts `--script-file`, `--phase`, `--mock-response`, and `--modify-websocket-messages` on create/update. Read leaf help for their values. Default WebSocket hooks are read-only; opt-in modification affects new connections and requires reconnecting. The canonical hook is `async function onWebsocket(context, url, request, response, message)`: return the edited message, null to drop, or no return for original; injection uses `sendToClient`/`sendToServer`. Ping/pong/close always forward. Read `docs://scripting/snippet-code` and the public Scripting docs for limits, WSS prerequisites, and verification; do not treat this as a fail-closed filter.
 - Match body code to Content-Type: JSON/form objects, text strings, and binary data are different runtime types. Treat `rawBody` as read-only diagnosis.
 - A stored script is not a runtime pass. Send a fresh matching request and inspect the result and Proxyman Scripting console.
 - Mock Response should be verified to avoid upstream contact. File paths, environment permission, addons, and npm installation are separate host/GUI prerequisites.
@@ -86,7 +88,7 @@ For Breakpoint, Map Local, Map Remote, and Scripting, distinguish rule configura
 
 ### Interaction Order
 
-The reviewed app evaluates these families in priority order: Map Local, Map Remote, Scripting, then Breakpoint. Map Local wins over Map Remote; Scripting can run before Breakpoint; and an overlapping Map Local/Map Remote branch may retain Scripting instead of Breakpoint. Treat this as version-sensitive behavior and verify ordered Debugging Tools metadata on a fresh flow rather than promising that every overlapping rule runs.
+Avoid overlapping rules when one is sufficient. Use current public docs and ordered Debugging Tools evidence on a fresh flow to establish a chain; do not promise private selection priorities or that every overlapping rule runs.
 
 ### Allow/Block List
 
@@ -116,4 +118,4 @@ The reviewed app evaluates these families in priority order: Map Local, Map Remo
 
 ## Legacy Versus Unified Commands
 
-Some builds retain top-level families such as `breakpoint`, `maplocal`, `map-remote`, and `scripting` alongside `rules`. Prefer the hierarchy whose installed help supports the user's complete operation. Do not mix flags between legacy and unified commands.
+Top-level `breakpoint`, `maplocal`, `map-remote`, and `scripting` toggle/open tools in CLI 1.11.0; `rules` performs CRUD. No CLI command in this snapshot sends Repeat/Compose requests, resolves paused Breakpoints, or imports Protobuf descriptors. Use discovered MCP or GUI for those actions with authorization. Never mix legacy toggle arguments and unified field flags, or invent unsupported operations.

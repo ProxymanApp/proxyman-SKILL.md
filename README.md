@@ -54,7 +54,7 @@ Restart or reload the agent afterward.
 | [`proxyman-app-settings`](skills/proxyman-app-settings/SKILL.md) | Audit, explain, and safely change every current macOS Settings tab, including build/license limitations and GUI-only boundaries. |
 | [`proxyman-certificates-recovery`](skills/proxyman-certificates-recovery/SKILL.md) | Install/trust generated or custom roots, manage custom server/client identities, capture diagnostics, and safely use Help-menu recovery actions including Factory Reset. |
 | [`proxyman-mcp-setup`](skills/proxyman-mcp-setup/SKILL.md) | Connect an agent to the bundled stdio MCP bridge and troubleshoot handshake/tool discovery. |
-| [`proxyman-traffic-debugging`](skills/proxyman-traffic-debugging/SKILL.md) | Inspect traffic and operate the complete current MCP surface: all 70 reviewed actions, resources, and prompts. |
+| [`proxyman-traffic-debugging`](skills/proxyman-traffic-debugging/SKILL.md) | Inspect traffic and operate the reviewed MCP surface: 119 tools, 19 resources, one resource template, and five prompts; discover live capabilities first. |
 | [`proxyman-debugging-tools`](skills/proxyman-debugging-tools/SKILL.md) | Fetch current official docs and deeply guide Breakpoint, Map Local/Remote, Scripting, Compose/Repeat, Protobuf, Network Conditions, Reverse Proxy, and TLS Key Logging with exact interface boundaries. |
 | [`proxyman-license-management`](skills/proxyman-license-management/SKILL.md) | Activate/unlink the current device and manage remote devices, seats, transfers, and renewal safely. |
 | [`proxyman-cli`](skills/proxyman-cli/SKILL.md) | Discover installed CLI syntax and automate proxy, MCP, configuration, logs, certificates, and rules. |
@@ -76,15 +76,16 @@ Skills can work together. For example, use HTTPS Capture to configure an Android
 
 ## Requirements And Safety
 
-- Proxyman must be installed and running before operational MCP tools work.
-- Enable Settings > MCP > MCP Server, or use the installed `proxyman-cli mcp` hierarchy after reading version-matched help.
+- Proxyman must be installed; operational MCP tools need a running app, windowed or supported headless. Headless bridge startup can launch it on demand.
+- For windowed operation, enable Settings > MCP > MCP Server. For headless startup, use the documented bridge `--headless` route; respect organization locks and inspect installed `proxyman-cli mcp` help.
 - Configure agents with Proxyman's bundled stdio bridge, not a fixed HTTP URL or the main app executable.
 - Treat live `tools/list`, resources/prompts discovery, and installed CLI help as authoritative for schemas and syntax.
-- Treat the installed Settings UI as authoritative for preferences; the reviewed MCP server is not a generic App Settings API.
+- Discover `get_settings` and `update_settings` for supported preferences; inspect writable/applies metadata before approved changes. Use the installed Settings UI for controls absent from the live API.
+- Network Extension, HTTP/2 policy, paused Breakpoint resolution, Protobuf decoding, and opt-in WebSocket payload scripting depend on the connected build; verify actual results, not just accepted changes.
 - Treat certificate/private-key imports, trust changes, Debug Mode output, and Factory Reset as sensitive; preserve required sources and backups outside Proxyman-managed folders before destructive recovery.
 - Keep **Redact Sensitive Data Before Sending to AI** enabled unless raw data is explicitly required and approved.
 - MCP preview redaction does not sanitize original HAR/Proxyman log exports.
-- Fetch `https://docs.proxyman.com/llms.txt` and its linked Markdown pages when current product behavior matters.
+- Fetch `https://proxyman.com/docs/llms.txt` and its linked Markdown pages when current product behavior matters.
 - License keys, TLS session-key logs, portal access links, proxy credentials, certificate passwords, and captured secrets must not be stored in skills, commands, logs, or reports.
 
 ## Plugin Packaging

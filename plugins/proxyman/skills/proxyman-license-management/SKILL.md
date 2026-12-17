@@ -18,6 +18,14 @@ Before giving entitlement, seat-count, renewal, supported-platform, or portal in
 
 Read [license workflows](references/license-workflows.md) for operation-specific checks.
 
+## Read License And MCP Allowance Without Activation
+
+Discover `get_license_status` and read `docs://automation/agent-control`. This read-only call returns Pro state, direct/Setapp edition, expiry/update window and remaining days, without the license key. On Free it returns `mcp_free_tool_calls` (`limit`, `used`, `remaining`); this lookup does not consume the allowance. Pro has no MCP call limit. Use live values, not a hardcoded quota.
+
+Low allowance appears as a Free notice in tool results; exhaustion returns an explicit limit error. Report that separately from a connection or activation failure. Never quit/restart Proxyman to reset the allowance: it can clear captured traffic, and `quit_proxyman` is refused at the limit. Bridge-started headless instances continue the previous bridge-started count within the last hour; there is no quota-reset tool.
+
+If the tool is unavailable, use the app's license screen and current official guidance; do not invent quota values. This local status lookup cannot activate, revoke another device, manage seats remotely, or replace License Manager.
+
 ## Protect The License Key
 
 Treat a Proxyman license key, purchase email, activation response, and License Manager access link as secrets.
@@ -78,7 +86,7 @@ Never guess which device to revoke based only on a generic name.
 
 Use the current License Manager page and portal UI. First establish the user's license type and the desired device/email/seat. Describe any billing or entitlement consequence shown by the portal and require confirmation before the final action.
 
-There is no general Proxyman MCP action for license management and no documented public License Manager automation API in this package. Do not improvise HTTP calls or scrape authenticated portal state.
+Beyond local read-only `get_license_status`, there is no general Proxyman MCP action for license management and no documented public License Manager automation API in this package. Do not improvise HTTP calls or scrape authenticated portal state.
 
 ## Corporate Proxy Or Network Failure
 

@@ -35,6 +35,17 @@ MCP `install_certificate` in `manual` mode opens the user-assisted trust path; d
 
 Official docs: [macOS certificate setup](https://docs.proxyman.com/debug-devices/macos), [SSL error troubleshooting](https://docs.proxyman.com/troubleshooting/get-ssl-error-from-https-request-and-response).
 
+### Headless Generation And Simulator Scope
+
+Public macOS 26.7.0 MCP guidance: read `docs://automation/headless` and `docs://automation/agent-control`, then discover the live schema.
+
+- `install_certificate` with `mode: "generate_only"` creates the CA if missing/expired and adds it to the login Keychain untrusted, without a dialog. It is still a mutation: require approval. Use returned `certificate_path` for client-specific trust or `spki_sha256` for a supported scoped client; never call generation proof of Mac trust.
+- `automatic` always creates a new CA and requires the user's password. Configure per-client trust after that operation, not before; earlier fingerprints/CA files may no longer match.
+- `list_ios_simulators` lists booted names, UDIDs, and runtimes. `install_ios_simulator_certificate` accepts `destination: "simulators"` or `"xcode_preview"` and optional `restart_simulators` (default false). It installs/trusts on every booted simulator; it has no UDID selector or per-simulator trust-inspection parameter.
+- When only one of two booted simulators is authorized, do not call the all-booted installer. Use the official manual Simulator guide for that exact target, or obtain separate approval to change the booted set first. Do not silently shut down another simulator.
+- Running apps need restarting after simulator CA installation; rebooting all booted simulators is a separate disruptive choice. Verify on the intended target with a fresh controlled request.
+- Physical iPhones are not simulator destinations. Use `proxyman-https-capture` for Wi-Fi proxy, profile installation and full trust on the phone; Mac root status proves neither phone nor simulator trust.
+
 ### Removal Or Regeneration
 
 - **Certificate > Reset all Proxyman Certificates** and MCP `uninstall_certificate` remove the current Proxyman root from Keychain and clean managed certificate files.

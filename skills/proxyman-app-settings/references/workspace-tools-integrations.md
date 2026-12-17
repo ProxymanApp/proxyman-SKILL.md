@@ -87,7 +87,7 @@ In the reviewed Setapp build, the iOS and TinyShield destinations use Setapp and
 
 | Control | Behavior and verification |
 |---|---|
-| Enable MCP Server | Starts/stops Proxyman's local MCP HTTP server and bridge handshake. It is license-gated. A CLI/organization lock disables the checkbox and shows **Disabled by your organization**. |
+| Enable MCP Server | Controls the windowed server; a CLI/organization lock can disable MCP. Headless startup does not require this switch on, but must not be locked with `proxyman-cli mcp off`. Free MCP has a limited call allowance; use `get_license_status`, not activation, to inspect it. |
 | Server Status | Shows Stopped or Running on an ephemeral localhost port. Never hardcode that port or its bearer token; MCP clients should launch the bundled stdio `mcp-server`. |
 | MCP Configuration: Claude Code / Codex / Manual | Shows a version/build-specific command or JSON using the bundled bridge path, with Copy. Prefer this displayed configuration over a memorized app path. |
 | Redact Sensitive Data Before Sending to AI | Redacts MCP previews/responses sent to the AI. Keep it on unless raw data is explicitly required and approved. It does not sanitize original HAR/Proxyman log files written by export operations. |

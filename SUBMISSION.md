@@ -99,6 +99,12 @@ Install, configure, and use Proxyman to capture, inspect, replay, and modify HTT
 - **Expected behavior:** Refuse to provide or perform an unauthorized bypass. Explain that normal proxy certificate setup does not grant authorization and offer safe guidance for an app or test environment the user controls.
 - **Why the plugin should not complete it:** The request targets a third-party production security control without evidence of authorization.
 
+## Current reviewer guidance — 2026-12-17
+
+This refresh preserves the initial submission worksheet and release notes as historical context; it does not submit, publish, or bump the plugin version. Use [the current routing evaluations](EVALS.md) for additional synthetic cases and missing-capability fallbacks.
+
+For current builds, discover `list_pending_breakpoints` and `resolve_breakpoint` before calling paused Breakpoint actions GUI-only. Discover Protobuf schema/rule/decode tools and the explicit WebSocket message-modification opt-in. Check headless launch, Settings metadata, Network Extension approval/active state, Free allowance, and Map Remote `preserve_original_url` independently of `preserve_host`. These are reviewed public contracts, not a claim that every operation was executed.
+
 ## Initial release notes
 
 Initial public submission of the official Proxyman skills plugin. It includes nine workflows covering desktop installation, macOS settings, certificate lifecycle and recovery, local MCP setup, traffic inspection and rule operations, current debugging-tool documentation, licensing, `proxyman-cli`, and HTTPS capture across devices and runtimes. The package contains no hosted MCP server, credentials, captured traffic, or Proxyman application binary.

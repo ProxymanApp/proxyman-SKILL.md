@@ -60,6 +60,8 @@ The reviewed production build hides this developer action. Do not tell ordinary 
 
 Factory Reset is destructive and not a generic first troubleshooting step.
 
+CLI 1.11.0 also exposes `proxyman-cli factory-reset [--include-rules] [--yes]`. Its public help says settings/root certificate are removed, rules are retained with tools off unless `--include-rules` is supplied, and the license is kept. It works with the app open (restarts it) or closed; Keychain removal can prompt for a password. Discover installed help and use `proxyman-cli` for an explicit shell request. Do not use `--yes` to bypass the user's exact scope confirmation. The GUI backup, approval and independent verification requirements below apply equally to CLI reset.
+
 ### Preflight
 
 1. Confirm the user means **Help > Advanced > Factory Reset…**, not Reset Network Proxy or Reset all Certificates.

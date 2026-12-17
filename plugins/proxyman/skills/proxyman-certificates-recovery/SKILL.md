@@ -49,10 +49,11 @@ If the user says only “add a certificate,” ask which TLS direction and goal.
 ## Interface Boundary
 
 - GUI is the complete reviewed interface for generated and custom certificates, Debug Mode, and Factory Reset.
-- MCP can inspect current root status, generate/install the default Proxyman CA, and remove the current managed root. It cannot import or CRUD custom root/server/client certificates or invoke Debug Mode/Factory Reset.
+- MCP `get_certificate_status` reads the Mac root status, `certificate_path` and `spki_sha256`; `install_certificate` supports `automatic`, `manual`, and `generate_only`. Generation is not trust. It cannot import or CRUD custom root/server/client certificates or invoke Debug Mode/Factory Reset.
+- For Apple simulators, discover `list_ios_simulators` and `install_ios_simulator_certificate`: the installer affects every booted simulator, not a selected UDID. Read [root certificates](references/root-certificates.md) before using it; physical iPhones need on-device steps.
 - `proxyman-cli install-root-cert` imports a custom P12 root; `custom-cert` manages P12 server/client certificates. Discover version-matched help before constructing commands.
 - Reviewed GUI supports PEM/DER certificate plus matching private key or P12 for server/client certificates. Reviewed CLI supports P12 only.
-- Factory Reset and Debug Mode are GUI-only. Never emulate Factory Reset by recursively deleting Application Support or Keychain content.
+- Debug Mode uses the GUI. Factory Reset also has `proxyman-cli factory-reset [--include-rules] [--yes]` in CLI 1.11.0; prefer the GUI confirmation workflow and discover installed help before explicit CLI requests. Never emulate reset by deleting Application Support or Keychain content.
 - `proxyman-cli export` backs up debugging-tool rules only. It is not a backup of App Settings, certificates/private keys, captured sessions, license state, or Proxyman's backup folder.
 
 Route ordinary Settings-tab questions to `proxyman-app-settings`, capture/trust on another target to `proxyman-https-capture`, and exact CLI execution to `proxyman-cli`.
