@@ -20,7 +20,7 @@ Read more than one reference only when the request spans those tabs.
 This skill's bundled catalog is a reviewed macOS snapshot. Before giving exact current instructions:
 
 1. Identify the installed Proxyman version, distribution, and platform when available.
-2. Open the Settings window and use its visible tab/control names as the authority for that build.
+2. Discover the live MCP tools. When available, use read-only `get_settings` (optional `category` or `keys`) before opening the Settings window; use the GUI for missing or unsupported controls.
 3. When product behavior or documentation may have changed, fetch `https://docs.proxyman.com/llms.txt`, follow the selected `.md` link, and cite the corresponding public page. Do not invent a documentation URL.
 4. Account for build differences. The reviewed Setapp build omits Workspace and changes some Products destinations.
 
@@ -40,13 +40,21 @@ Ordinary reversible display preferences do not need extra confirmation when the 
 
 ## Interface Boundary
 
-The reviewed MCP server has no generic read/write API for App Settings. Use the GUI as the canonical interface unless a specialized overlap exists:
+The macOS 26.7.0 public MCP contract exposes `get_settings` and `update_settings`. Read `docs://automation/agent-control` and discover the live schema first; older/missing tools require GUI fallback, not guessed keys.
+
+- `get_settings` returns each key's value, type, allowed values, `writable`, and `applies`. Read-only discovery does not authorize a write.
+- `update_settings` takes `{"settings": {"key": value}}`. It validates the whole batch before writing and reverts earlier writes if a write fails: the batch applies fully or not at all. This does not eliminate side effects: proxy-port changes restart the proxy, network changes close connections, and `next_launch` settings require an approved restart.
+- Discover keys/allowed values from the running app, retain old values for rollback, and read back the requested keys after an authorized change. `mcp.redact_sensitive_data` is read-only over MCP; only the user changes it in Settings.
+- `list_custom_columns` reads displayed custom-column state. `update_custom_column` requires `action` (`add`, `enable`, `disable`, `remove`) and `name`, with optional `source`; removing a column requires an exact approved target.
+- For panel tabs, use `list_previewer_tabs` / `set_previewer_tab` after schema discovery.
+
+Specialized overlaps remain:
 
 - MCP can inspect/install/uninstall the generated root certificate, but it does not expose every General certificate action.
-- MCP can read system/proxy status and change current system-proxy or External Proxy state, but those are not substitutes for startup preferences or arbitrary proxy-port editing.
+- MCP can read system/proxy status and change current system-proxy or External Proxy state; use discovered settings for startup preferences and proxy-port changes.
 - `proxyman-cli mcp on|off` controls the MCP organization/CLI lock and persisted server state; discover installed help before use.
 - `proxyman-cli export` and `import` operate only on the configuration scope documented by the installed command. Do not assume they serialize every tab.
-- Most Appearance, Privacy, Workspace, Tools, GitHub, Products, and Advanced preferences are GUI-only in the reviewed interfaces.
+- Use GUI for preferences not returned as writable by `get_settings`; do not assume every tab/control has an MCP equivalent.
 
 Route generated/custom certificate lifecycle, Debug Mode, Reset Network Proxy, and Factory Reset to `proxyman-certificates-recovery`; live traffic/rule operations to `proxyman-traffic-debugging`; exact shell automation to `proxyman-cli`; MCP client connection work to `proxyman-mcp-setup`; and per-rule feature guidance to `proxyman-debugging-tools`.
 

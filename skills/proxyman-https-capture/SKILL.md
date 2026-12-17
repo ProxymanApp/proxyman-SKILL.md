@@ -39,8 +39,9 @@ Do not treat certificate installation as proof that routing works, or SSL Proxyi
 Read [capture paths](references/capture-paths.md) for the decision matrix and official page links. Read [Atlantis capture](references/atlantis.md) when the user asks what Atlantis is, needs capture while a VPN blocks the normal proxy, or wants to integrate Atlantis into an app.
 
 - Desktop browser/app honoring system proxy: use system proxy plus host certificate trust.
+- macOS app ignoring system proxy: consider the Network Extension on direct-edition macOS 26+ with Pro. Read the workflow below; enabled/awaiting approval is not active capture.
 - iOS/iPadOS/Vision Pro device: use Wi-Fi manual proxy and device certificate trust; for a supported app that can include an instrumentation library, consider Atlantis when proxy/certificate setup is undesirable or a VPN blocks the normal route.
-- Apple simulator: install the CA into the booted simulator and use the simulator proxy path.
+- Apple simulator: discover `list_ios_simulators`; `install_ios_simulator_certificate` installs/trusts on every booted simulator, not a selected UDID. If only one is authorized, use a target-specific manual path instead. See [capture paths](references/capture-paths.md).
 - tvOS/watchOS: follow the physical/simulator-specific official path.
 - Android physical device: manual Wi-Fi proxy plus user/system CA strategy appropriate to OS and app policy.
 - Android emulator: prefer Proxyman's guided automation for an active compatible AVD; read [Android emulator safety](references/android-emulator.md).
@@ -62,6 +63,18 @@ Read [capture paths](references/capture-paths.md) for the decision matrix and of
 10. Verify HTTPS body visibility, TLS/certificate summary, and target identity.
 
 If the MCP setup index has no exact match, fetch the current official page through `proxyman-debugging-tools` rather than forcing a generic fallback result.
+
+## Network Extension: Apps Ignoring Proxy Settings
+
+Read `docs://network-extension/overview`, discover the live schema, and inspect `get_network_extension_status` without changing state. Requires direct edition, macOS 26+, and Pro for installation/capture; unsupported hosts return `supported: false`. Use explicit client proxy/injection or GUI guidance when unavailable.
+
+- `captureEnabled` is saved intent; only `captureActive: true` acknowledges provider capture. Inspect `installed`, `approvalRequired`, `restartRequired`, `operationPending`, and `nextStep`.
+- No changes authorized: report status/prerequisites and stop before installation, enabling, retry, trust, restart or test traffic.
+- With exact approval, `install_network_extension` installs/updates without enabling. Relay `nextStep`; the user must approve in System Settings or restart when required. MCP cannot approve for them.
+- `set_network_extension_enabled` with `enabled: true` needs a listening proxy and installs if needed. It turns the system proxy off; they cannot run together. An accepted request is not completed installation or capture.
+- Re-read status after user action. Use `retry_network_extension` only after resolving the reported error and approval to retry; an awaiting-approval state is not fixed by retries.
+- HTTPS still needs the client's CA trust and matching SSL Proxying. Generate-only CA is not trusted by Mac apps. Reconnect controlled clients because only new connections are redirected, then verify a fresh flow's app/PID, host, response and readable HTTPS body.
+- Capture persists across launches. For rollback, record prior state; disabling with `enabled: false` closes provider connections but retains installation. System proxy then follows Auto Override at Launch, never enabled automatically headless. Uninstall is a separate approved removal and may need approval/restart.
 
 ## GUI Workflow
 

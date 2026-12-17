@@ -29,7 +29,7 @@ For installation/trust, custom root replacement, custom server/client identities
 | Port Number | Selects Proxyman's local proxy port. An occupied port is rejected and the previous working port should be treated as active. Changing it can disconnect manually configured clients; verify the displayed port and capture a fresh request. |
 | Override System Proxy Settings at Launch | Persists whether Proxyman should set the macOS HTTP/HTTPS proxy when the app launches. This is not the same as a one-time MCP `set_system_proxy` action. Record the previous system proxy before testing. |
 | Start Recording Traffic at Launch | Controls recording state on future launches. Relaunch only when the user wants end-to-end verification. |
-| Use HTTP/2 | The reviewed production control is disabled and its change action does not persist a preference. Do not report it as enabled because it looks checked. A separate Beta Download action may appear, but it opens a download rather than changing this build. |
+| Use HTTP/2 | The older UI snapshot below is not current protocol authority. Discover `get_http_version_mode` / `set_http_version_mode`, read `docs://http2/overview`, and use `proxyman-traffic-debugging` for the current policy. Changing policy closes active connections; verify actual captured protocols, not a checkbox. |
 | Proxy Settings… | Opens the separate advanced Proxy Settings window. It is not another Settings toolbar tab; use current proxy guidance for access control, External Proxy, or similar routing configuration. |
 
 Relevant docs: [Proxy Helper Tool](https://docs.proxyman.com/basic-features/proxy-setting-tool).
