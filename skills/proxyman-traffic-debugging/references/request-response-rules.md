@@ -77,12 +77,12 @@ The reviewed MCP does not configure a local file or directory path. If the user 
 
 1. Inspect the source flow and record its current scheme, host, port, path, query, method, Host header, TLS details, and server destination.
 2. Inspect existing Map Remote rules and global state to avoid an overlapping redirect.
-3. Use `create_map_remote` with explicit `from_url` and `to_url`. Set method, `include_paths`, `preserve_host`, and GraphQL operation deliberately.
+3. Use `create_map_remote` with explicit `from_url` and `to_url`. Set method, `include_paths`, `preserve_host`, `preserve_original_url`, and GraphQL operation deliberately.
 4. Default `preserve_host` to false unless the target upstream explicitly expects the original Host. Routing to one host while sending another Host can be intentional virtual-host behavior, but it can also cause rejection.
 5. Re-list, confirm global Map Remote state, and send a fresh request.
 6. Inspect the flow's Debugging Tools/Map URL, final request URL and Host, connection destination, TLS/certificate details, and response.
 
-The reviewed MCP schema accepts a complete destination URL but does not expose the CLI's separate `preserve_original_url` option. Preserve Host and preserve original URL are different behaviors; route to GUI/CLI when the requested semantics cannot be expressed exactly.
+Both `create_map_remote` and `update_map_remote` expose `preserve_original_url`. Set it to true to retain the original URL in captured flows and subsequent rule matching while routing traffic to `to_url`. It defaults to false on creation; omit it on update to preserve the current setting. `preserve_host` separately retains the original HTTP Host header and does not substitute for URL preservation. Discover both fields in the connected schema; if `preserve_original_url` is absent, use the exact supported GUI option or consult version-matched CLI help instead of approximating the requested behavior.
 
 For HTTP-to-HTTPS, HTTPS-to-HTTP, or WebSocket mapping, confirm the live schema accepts the URL forms and verify the actual connection. A rule-list entry alone does not prove protocol, SNI, certificate, or WebSocket handshake success.
 
