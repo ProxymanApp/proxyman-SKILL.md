@@ -1,6 +1,6 @@
 # MCP Resources And Prompts
 
-Discover these live before use. This snapshot contains the 15 static resources, one resource template, and five prompts in the reviewed server.
+Discover these live before use. This snapshot contains the 19 static resources, one resource template, and five prompts in the reviewed server.
 
 The [public MCP guide](https://docs.proxyman.com/mcp) is useful for setup context, but the connected server's discovery responses remain authoritative for current tools and schemas.
 
@@ -21,6 +21,10 @@ The [public MCP guide](https://docs.proxyman.com/mcp) is useful for setup contex
 | `docs://troubleshooting/vpn` | VPN conflict diagnosis. |
 | `docs://troubleshooting/localhost` | Localhost bypass and Reverse Proxy guidance. |
 | `docs://troubleshooting/third-party-libraries` | Libraries that bypass normal proxy/trust behavior. |
+| `docs://automation/agent-control` | Paused breakpoints, row actions, settings, backups, sessions, devices, license and Protobuf. |
+| `docs://automation/headless` | No-window operation, source switching, HTTPS without dialogs and capture constraints. |
+| `docs://network-extension/overview` | Installation, approval, capture state, uninstall and system proxy interaction. |
+| `docs://http2/overview` | HTTP mode versus actual protocols, filtering, trailers and Compose verification. |
 | `docs://scripting/snippet-code` | Canonical handler signatures, fields, body types, and examples. |
 | `insights://popular-workflows` | Curated setup workflow ranking. |
 
@@ -34,10 +38,10 @@ The built-in documentation is version-matched but intentionally narrower than al
 
 | Prompt | Required argument | Use |
 |---|---|---|
-| `recommend_capture_path` | `question` | Choose a target-aware capture path; optional platform/app hints. |
+| `recommend_capture_path` | `question` | Choose a target-aware capture path; optional `platform_hint`, `app_type`. |
 | `troubleshoot_missing_traffic` | `symptom` | Build an ordered missing-traffic diagnosis. |
-| `explain_vpn_or_atlantis_choice` | none | Explain classic proxy versus Atlantis for a target. |
-| `write_scripting_rule` | `user_need` | Draft Proxyman-specific script code with optional URL/method context. |
-| `use_proxyman_cli` | `user_request` | Plan a CLI request using version-matched help; optional hierarchy hint. |
+| `explain_vpn_or_atlantis_choice` | none | Explain classic proxy versus Atlantis; optional `target`. |
+| `write_scripting_rule` | `user_need` | Draft Proxyman-specific code; optional `target_url`, `method`. |
+| `use_proxyman_cli` | `user_request` | Plan an explicitly requested CLI operation using version-matched help; optional `command_hint`. |
 
 Prompts produce guidance, not permission. Their output does not authorize mutations, CLI execution, exports, or secret exposure.
