@@ -1,8 +1,8 @@
 # proxyman-cli Command Catalog
 
-This catalog reflects the reviewed macOS CLI source. It helps choose a command hierarchy; it is not a substitute for the installed command's `--help`.
+This catalog reflects public version-matched help for macOS 26.7.0 build 260700 / CLI 1.11.0 (2026-12-17). It helps choose a command hierarchy; installed `--help` wins. The snapshot has 26 top-level commands and 11 `rules` groups.
 
-Official background: [Proxyman Command-line](https://docs.proxyman.com/command-line). Fetch its Markdown URL from the live documentation index before relying on current examples.
+Official background: [Proxyman Command-line](https://proxyman.com/docs/command-line). Fetch its Markdown URL from the live documentation index before relying on current examples.
 
 ## How To Discover Help
 
@@ -36,17 +36,20 @@ Do not copy placeholders literally and do not assume the macOS app-bundle path o
 | `import` | Import Proxyman configuration. | Merge/override may replace state; verify all inventories. |
 | `proxy` | Enable/disable Proxyman system proxy behavior. | Changes routing; record and verify original/current state. |
 | `mcp` | Persistently turn Proxyman MCP server on/off. | Reload agent and launch app before operational MCP use. |
+| `http-version` | `status` or `set <mode>` (`http1_only` or `prefer_http2`). | Running app required; mode changes close HTTP/WS/SSE connections. Verify actual flow protocols. |
+| `network-extension` | `status`, `install`, `uninstall`, `enable`, `disable`, `retry`. | Direct edition, macOS 26+, Pro for install/capture; accepted is not active. Read status and relay OS approval. |
+| `factory-reset` | Reset settings/root certificate; optional `--include-rules`, `--yes`. | Explicit request and scope confirmation; rules normally kept with tools off, license kept. Open app restarts. |
 | `clear-session` | Clear captured traffic. | Destructive; verify the intended workspace/session first. |
-| `breakpoint` | Manage Breakpoint rules through the legacy family. | Inspect/list before mutation. |
-| `maplocal` | Manage Map Local rules through the legacy family. | Input files/responses and matching scope matter. |
-| `map-remote` | Manage Map Remote rules through the legacy family. | Changes destinations for matching traffic. |
-| `scripting` | Manage Scripting rules through the legacy family. | Validate Proxyman-specific script contract. |
-| `block-list` | Manage Block List rules. | Can block or hide matching traffic. |
-| `allow-list` | Manage Allow List rules. | Can hide all nonmatching traffic. |
-| `reverse-proxy` | Manage local listener to upstream mappings. | Port conflicts/routing; verify with a request. |
-| `network-condition` | Manage throttling. | Affects traffic performance; verify active state. |
-| `no-caching` | Control No Caching. | Reversible global behavior. |
-| `dns-spoofing` | Manage DNS overrides. | Changes destinations; verify exact host/IP. |
+| `breakpoint` | Toggle/open Breakpoint (`on`, `off`, `open`). | Global state, not rule CRUD or paused-message resolution. |
+| `maplocal` | Toggle/open Map Local. | Use `rules map-local` for CRUD. |
+| `map-remote` | Toggle/open Map Remote. | Changes routing; use `rules map-remote` for CRUD. |
+| `scripting` | Toggle/open Scripting. | Use `rules scripting` for CRUD. |
+| `block-list` | Toggle/open Block List. | Can block matching requests. |
+| `allow-list` | Toggle/open Allow List. | Can hide nonmatching traffic. |
+| `reverse-proxy` | Toggle/open Reverse Proxy. | Listener/routing changes. |
+| `network-condition` | Toggle/open throttling. | Affects traffic performance. |
+| `no-caching` | Toggle No Caching (`on`, `off`). | No `open` action. |
+| `dns-spoofing` | Toggle/open DNS Spoofing. | Changes destinations. |
 | `external-proxy` | Manage upstream HTTP/HTTPS/SOCKS/PAC settings. | Credentials/routing; preserve complete prior settings. |
 | `export-log` | Export captured flows in supported formats/scopes. | Filesystem write; confirm overwrite and protect original traffic secrets. |
 | `custom-cert` | Add/remove/replace server or client certificates. | Certificate password/trust and replacement risk. |
@@ -60,7 +63,7 @@ The reviewed CLI accepts the license key as a positional argument and instructs 
 
 ## Export Logs
 
-The reviewed CLI supports choices such as all flows or selected domains, formats including Proxyman session, HAR, and raw, and a boundary starting after a flow ID. Discover current names, required path behavior, and overwrite semantics before constructing the command.
+Discover `export-log` leaf help. CLI 1.11.0 has `--mode all|domains`, required `--output`, `--format proxymansession|har|raw`, and `--domains` (domain only, no scheme/path; optional port). `--since <id>` includes that flow; `--after-id <id>` excludes it. They are mutually exclusive. Do not confuse the CLI flow-ID boundary with MCP's time-based `since`. Verify overwrite behavior before writing.
 
 Verification:
 
