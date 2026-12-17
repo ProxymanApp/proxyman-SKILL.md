@@ -23,10 +23,10 @@ Never invent a tool, enum, parameter, rule ID, flow ID, file path, or command fl
 
 ## Mental Model
 
-- The MCP client launches Proxyman's bundled `mcp-server` over stdio. The bridge reads a local handshake and forwards calls to an authenticated localhost server in the running app.
-- Never hardcode the HTTP port or token. Each client bridge lasts only while its stdin remains open.
-- Flow tools use the active workspace's sidebar-backed traffic universe. That includes flows from regular folders and, when present, saved, pinned, imported, Atlantis, and remote-device sources; results are deduplicated across folders rather than limited to the selected folder.
-- List/filter results are snapshots. A flow ID can disappear after a clear, import, source change, or restart.
+- The MCP client uses Proxyman's bundled stdio bridge. Never hardcode a port, token, or private implementation assumption.
+- Flow tools read the active session data source, including special sources such as Atlantis when present, not merely the visible filtered rows.
+- List/filter results are snapshots. IDs can disappear after a clear, import, or source change; flow numbers restart at 1 on relaunch. Pair pagination cursors with `launch_id`, reject stale identity, and rediscover the intended flow rather than reusing an old number.
+- Headless file sessions replace the source read by MCP while live recording continues. Close the file source explicitly to return to live traffic; GUI sessions and imports have different placement behavior.
 - Some actions are platform-specific. System proxy, Terminal injection, Electron `.app` injection, and app control are primarily macOS operations. Trust live discovery on Windows and Linux.
 
 ## Start Every MCP Session
@@ -48,7 +48,9 @@ Redaction does not sanitize the original HAR or Proxyman log written by `export_
 
 Require explicit user approval immediately before:
 
-- clearing the session, deleting a rule or Compose draft, closing a WebSocket, quitting Proxyman, or uninstalling a certificate;
+- clearing the session, deleting flows/rules/folders/schemas/drafts, resolving a paused breakpoint, closing connections, quitting Proxyman, or uninstalling a certificate/Network Extension;
+- sending requests through Repeat or Compose, including checkout or other potentially non-idempotent operations (draft creation is not send approval);
+- importing rules with override (export a restorable backup first), changing HTTP mode, or installing/retrying/switching Network Extension capture;
 - changing system proxy, certificate trust, recording, SSL Proxying, external proxy, or global debugging-tool state when the user did not already request that exact change;
 - running guided automation, Terminal injection, Electron injection, or any action that launches or modifies another app;
 - exporting original traffic or sending proxy credentials;
@@ -85,7 +87,8 @@ Use an explicit approved destination for exports. Do not claim an export is reda
 
 ## Critical Semantics
 
-- `get_flows`/`filter_flows` return at most 500 results and body previews can be truncated. Use a user-approved export for complete archival data.
+- `get_flows`/`filter_flows` return at most 500 results per page. Page with `order: "oldest"`, `after_id: "0"`, then returned `next_after_id` and `launch_id` while `has_more`. Body previews can truncate; use `query_flow_body` for a JSON subset, `diff_flows` for two raw messages, or an approved export for complete archival data.
+- `get_flow_filter`/`set_flow_filter` affect the selected tab's UI, not `get_flows`/`filter_flows`; criteria-based bulk actions search the whole session.
 - `filter_flows` can filter on `client`; prefer it when distinguishing device, simulator, Atlantis, or app sources.
 - Use `list_rules` for Breakpoint, Map Local, Map Remote, Block List, Scripting, Allow List, Network Condition, and DNS Spoofing. Reverse Proxy has its own list tool.
 - Create/update operations use returned IDs. Updates preserve IDs.
@@ -95,16 +98,20 @@ Use an explicit approved destination for exports. Do not claim an export is reda
 - Only one Network Condition can be active at a time.
 - Network Condition profile names and supported scope come from the live schema. Do not invent custom bandwidth values when it exposes presets only.
 - A Map Local literal-response update should send `response_body`, `status_code`, and `content_type` together.
-- The reviewed MCP can manage Breakpoint rules but cannot edit or execute/cancel/abort an actively paused breakpoint; that interaction remains in the Proxyman GUI.
-- The reviewed MCP Map Local surface creates literal or captured-flow responses, not arbitrary file/directory rules. Map Remote's reviewed MCP schema does not expose the CLI's separate preserve-original-URL option.
+- Discover `list_pending_breakpoints` and `resolve_breakpoint`: target one current pause ID and phase, never `all: true` for a single response. `execute` sends with edits; `cancel` sends the original; `abort` drops/errors. “Without sending the original” must never become `cancel`. See the [pause workflow](references/mcp-workflows.md#resolve-one-paused-response).
+- The reviewed MCP Map Local surface creates literal or captured-flow responses, not arbitrary file/directory rules. Both `create_map_remote` and `update_map_remote` expose `preserve_original_url`: keep the original URL in captured flows and subsequent rule matching while traffic still goes to `to_url`. Creation defaults to false; omit on update to keep the current setting. This differs from `preserve_host`, which retains the HTTP Host header. Discover the fields live; if absent, use the exact supported GUI or version-matched CLI option rather than substituting Host preservation.
 - For overlapping Map Local, Map Remote, Scripting, and Breakpoint rules, verify the ordered Debugging Tools summary instead of assuming every matching rule runs.
 - External proxy changes should send a complete setting for the selected kind; omitted values are not reliably patch-preserved. Ask before passing credentials.
 - Compose IDs are in-memory. `send_compose_http` is HTTP-only; WebSocket URLs are rejected.
-- The reviewed MCP has no separate one-click Repeat action. Seeding Compose from a flow is an Edit & Repeat analogue, not exact GUI Repeat/history parity.
-- MCP can show Protobuf content after Proxyman decodes it but does not configure Protobuf schemas/rules. TLS Key Logging is also GUI-only in the reviewed MCP.
+- `repeat_flows` sends captured requests again; `create_compose_http_from_flow` prepares an editable draft. Neither authorizes a send. Repeat is sequential, max 20; after 150 seconds only retry items explicitly reported not sent, never the whole batch.
+- Protobuf has schema import/list/delete, rule create/update, and `decode_protobuf_body` tools; import descriptor sets (`.desc`), not `.proto`. TLS key logging settings are exposed by `get_settings`/`update_settings`; key logs contain session secrets and require explicit user authorization.
 - WebSocket payload previews are limited and redacted. `close_websocket_session` applies only to an active Compose-created WebSocket session.
 - Scripting handlers must use Proxyman's positional signatures. Read `docs://scripting/snippet-code` before non-trivial script generation.
 - `get_proxyman_cli_help` only returns safe, version-matched help. It never executes an operational CLI command.
+- Settings must be discovered with `get_settings` before `update_settings`: validate allowed values, writability and `applies`. Network/port changes can close connections or restart the proxy. `mcp.redact_sensitive_data` is read-only through MCP; only the user changes it in Settings.
+- Network Extension status distinguishes accepted installation, `installed`, `captureEnabled`, `captureActive`, approval and restart requirements. Relay `nextStep`; never approve OS prompts for the user.
+- `get_http_version_mode` describes preference, not actual HTTP/2 use. Inspect client-facing versions, recorded upstream version/ALPN and trailers separately; switching mode closes active connections.
+- Check `get_license_status` for Free call limits; never quit/restart to evade a limit or lose captured traffic.
 
 ## Expected Result
 

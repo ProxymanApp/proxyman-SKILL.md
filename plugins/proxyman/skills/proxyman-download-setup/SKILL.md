@@ -9,7 +9,7 @@ Guide the user through installing and launching Proxyman. This skill is shell-fi
 
 ## Operating Rules
 
-1. Do not use Proxyman MCP tools until Proxyman is installed, launched, and MCP is configured.
+1. Install Proxyman before using its bridge. If MCP is already connected, discover `open_proxyman` for launch, including headless; otherwise use the shell/GUI path.
 2. Do not hardcode app versions. Use Proxyman's latest release redirects.
 3. On Windows, prefer PowerShell. If the active shell is not PowerShell, wrap PowerShell snippets with `powershell.exe -Command '...'`.
 4. Only install the macOS Helper Tool when system proxy automation is needed or the user asks for it.
@@ -123,6 +123,19 @@ test -x "$BRIDGE_PATH" && echo "MCP_BRIDGE: $BRIDGE_PATH"
 
 ## Phase 3: Launch Proxyman
 
+### macOS Without A Window
+
+Public headless support starts at Proxyman 26.6.0; discover the installed tools and read `docs://automation/headless`. Explain launch/capture and obtain approval before starting anything.
+
+- MCP `open_proxyman` with `{"headless": true}` launches without window, Dock or menu bar icon and waits for MCP. Check returned `proxy_listening` / `proxy_error`; successful app launch is not proof that the proxy listens or traffic is captured.
+- A bridge configured as `mcp-server --headless` starts the app on the first tool that needs it; `open_proxyman` defaults to headless there, otherwise to windowed. Use `proxyman-mcp-setup` for configuration.
+- Shell fallback: run `/Applications/Proxyman.app/Contents/MacOS/Proxyman --headless` after verifying that installed path. Do not use `open -a Proxyman --args --headless` against a running app: macOS drops the arguments and shows the window.
+- A running windowed instance is reused by MCP; a second headless instance refuses to start. `open_proxyman` with `headless: false` shows an existing headless window; it does not hide a windowed instance.
+- Bridge-started headless instances stop once no MCP session uses them unless their window was opened. Shell-started instances remain until stopped. Do not quit someone else's active capture.
+- Headless startup records but leaves the system proxy alone. Access Control does not prompt; default allow-all listens on all interfaces. Before authorized use, inspect `get_settings` and agree on localhost-only or an approved IP allowlist rather than exposing the proxy unintentionally.
+- Headless does not bypass permissions: relay `nextStep` for extension approval/restarts; CA trust and Helper Tool prompts still require the user. For no-dialog CA generation, `install_certificate` with `mode: "generate_only"` leaves the CA untrusted; configure approved per-client trust, not blanket TLS bypass.
+- If tools/resources are absent, use the verified installed shell interface or GUI/current official [Headless Mode](https://proxyman.com/docs/mcp/headless.md) guidance; never invent a tool or promise unattended permission grants.
+
 ### macOS
 
 ```bash
@@ -222,10 +235,10 @@ On Windows, automatic certificate installation may show a UAC prompt and can use
 Some Proxyman builds expose `proxyman-cli`. Use it only after confirming it exists with `command -v proxyman-cli` or `Get-Command proxyman-cli`. For custom root certificates only, a CLI build that supports root import can use:
 
 ```bash
-proxyman-cli install-root-cert /path/to/custom-root.p12 --password "password" --trust
+proxyman-cli install-root-cert <P12_PATH> --password <P12_PASSWORD> --trust
 ```
 
-Do not use the custom root certificate CLI command for the default Proxyman-generated root CA.
+This is a user-run command shape, not an agent-executable command: the user substitutes the path/password privately in their own terminal. Never receive a real password through agent tools; prefer GUI prompts. Do not use this custom root import for the default Proxyman-generated root CA.
 
 ## Phase 5: Suggest MCP Setup
 
@@ -242,7 +255,7 @@ If the user's next goal is activation, use `proxyman-license-management`. Do not
 | Issue | Action |
 |-------|--------|
 | macOS DMG volume name is different | Run `ls /Volumes`, find the Proxyman volume, and copy `Proxyman.app` from it. |
-| macOS app will not open | Run `xattr -cr "/Applications/Proxyman.app"` and launch again. |
+| macOS app will not open | Inspect the exact sanitized error and official install guidance. Do not strip quarantine or bypass Gatekeeper as a default repair; let the user review macOS security prompts. |
 | Windows SmartScreen blocks installer | Ask the user to approve the installer from the visible Windows prompt. |
 | Linux AppImage does not run | Ensure it is executable and that required AppImage/FUSE dependencies are installed. |
 | System proxy cannot be enabled on macOS | Install or approve the Helper Tool, then retry. |

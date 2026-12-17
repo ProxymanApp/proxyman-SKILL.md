@@ -68,16 +68,48 @@ Use [request and response rules](request-response-rules.md#scripting-workflow) f
 
 ## Compose, Edit & Repeat, And Replay HTTP
 
-The reviewed MCP exposes HTTP Compose, not the GUI's exact one-click Repeat command. `create_compose_http_from_flow` is the Edit & Repeat analogue; do not claim GUI history, raw/multipart editing, or Repeat parity.
+Use `repeat_flows` for Repeat or `create_compose_http_from_flow` for an editable draft. Preparing a draft does not send it. Without explicit approval to send, stop after inspection/preparation, especially for checkout, payment, account changes or other non-idempotent requests. Explain destination, method, count and side effects before approval.
 
 1. Create a blank draft or seed from a confirmed flow.
 2. Read it back before edits.
 3. Update using the live schema for method, URL, header objects, and UTF-8 body text.
-4. Send and inspect the returned captured flow.
+4. Only after send approval, call `send_compose_http` and inspect the returned captured flow.
 5. Compare response with the expected behavior.
 6. Delete unused drafts only with confirmation.
 
 `QUERY` can carry `body_text`. HTTP Compose does not send WebSocket URLs.
+
+For Repeat, pass confirmed current IDs (max 20), inspect source/new flow IDs and compare with `diff_flows`. Requests run sequentially for at most 150 seconds per call; retry only the items explicitly reported not sent. WebSocket requests are skipped. Never automatically retry a failed or timed-out checkout: it may already have reached the server.
+
+## Resolve One Paused Response
+
+1. Discover both `list_pending_breakpoints` and `resolve_breakpoint`. Read `list_tool_status`: rules pause only when the Breakpoint tool is on. A pending list can report `breakpoint_tool_enabled: false`.
+2. List pending items; choose exactly one `phase: "response"` by URL, method and its captured `flow_id`. Use the returned pause `id`, not a flow ID or rule ID. If ambiguous, clarify the target before mutation.
+3. Decide the requested outcome: `execute` forwards the message with approved edits; `cancel` forwards the original unedited message; `abort` drops the connection or returns the configured 503/429 behavior. To replace a response without sending the original, use `execute` with the approved response changes. To send nothing, use `abort`, not `cancel`.
+4. Confirm the exact ID, phase, action and edits immediately before resolution. Call with one `id`; omit `all` (never `all: true` for one pause). Edits require `action: "execute"` and a single ID. `headers` replaces all headers; `set_headers`/`remove_headers` patch by name. Request URL/method and response `status_code` are phase-specific; multipart request bodies cannot be edited. Invalid edits change nothing.
+5. Re-list pending items to verify that only the target resolved; inspect its resulting flow. Executed requests become new flows, so rediscover them. Never infer completion merely from a created rule.
+
+If either resolution capability is absent, use the GUI's exact action; headless has no breakpoint window, so explain the missing route. Do not toggle the rule/tool, replay, resume unrelated pauses or forward the original as a substitute. Do not claim resolution until observed.
+
+## Page, Rediscover, And Select A Source
+
+- For all matches, use `order: "oldest"`, `after_id: "0"`, then returned `next_after_id` plus `launch_id` while `has_more`; narrow with client/PID, host, method and request-start `since`/`until`. Protocol constraints are ANDed outside advanced filter expressions.
+- After relaunch, numeric IDs restart at 1. Reject an old ID/cursor even if the number exists again. Rediscover using URL, method, client, timing and payload evidence, inspect detail, and retain the new launch identity. Prior traffic may be gone unless saved or imported.
+- `export_flows` has no 500-flow cap and accepts criteria directly, all ANDed. With no criteria it exports the whole session. A stale export launch cursor resets to the first flow and returns `cursor_reset: true`: do not label that output “only new flows.” Bulk row mutations instead reject stale `launch_id` without changes.
+- No export matches means `flow_count: 0` and no file. Re-export `in_flight_flow_ids` once their responses finish. Exported original traffic is not MCP-redacted; approve scope and destination first.
+- GUI `get_flow_filter`/`set_flow_filter` affect only the selected tab's view; API queries ignore them. Bulk criteria search the whole session, not filtered rows. Pass explicit IDs instead of relying on GUI selection; headless has no selection.
+- `delete_flows` requires IDs or criteria, never implicit selection; max 500, removes from all folders and closes connections, but preserves Saved requests. `annotate_flows` caps at 500; save/pin at 100. Too many matches is an error with no changes. Confirm destructive scope first.
+- `open_session_file` supports session/log/HAR/Charles files. In GUI, session placement can be a new/current tab; logs/HAR join the current sidebar. Headless, placement is ignored and the file becomes the single MCP source, replacing a prior file while live recording continues. `close_session_file` returns to live traffic only headless; with a window switch/close tabs. Do not confuse imported data with a new live request.
+
+## Rule Folders, Backups, And Presentation
+
+- Discover folders with `list_rule_folders` for `maplocal`, `mapremote`, `breakpoint` or `scripting`, including empty/nested folders. Create/rename by returned identity. A folder toggle gates its contents without changing individual rule flags or the global tool switch; verify all three levels.
+- `delete_rule_folder` on a nonempty folder requires an explicit mode: `keep_rules` promotes contents to the parent; `delete_rules` deletes the whole subtree. Confirm exact folder, descendants and mode; never infer deletion permission from a request to organize rules.
+- `export_rules` backs up all tool families; `import_rules` `append` preserves existing rules, `override` replaces all families. Export a restorable backup and obtain approval before override.
+- `annotate_flows` supports comment, color or strikethrough (one style at a time). `pin_flows` pins domains; `save_flows` persists requests. These are mutations, not diagnostic reads.
+- `get_flow_as` returns redacted text when MCP redaction is on; `query_flow_body` runs jq over JSON (max 100 results); `diff_flows` compares raw requests/responses and flags `approximate` for very large changed blocks. Treat truncation/approximation as a limitation.
+- `save_flow_body`, `save_session` and `export_rules` never overwrite. Paths must be new files or folders within supported home (not Library), temporary, Shared or Volumes locations; no hidden components, resolving symlinks. Approve sensitive writes.
+- Custom columns and previewer tabs have dedicated list/update tools; presentation changes do not alter API filtering.
 
 ## Inspect WebSocket
 

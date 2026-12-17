@@ -6,7 +6,8 @@ Official Proxyman workflows for ChatGPT and Codex. This skills-only plugin helps
 
 - The plugin itself contains skills and static references only.
 - Proxyman remains a separately installed desktop application.
-- Operational MCP workflows use the stdio bridge bundled with the user's local Proxyman installation.
+- Operational MCP workflows use the stdio bridge bundled with the user's local Proxyman installation, with windowed or supported headless startup.
+- The macOS 26.7.0 public-contract snapshot covers 119 tools, 19 resources, one resource template and five prompts; live discovery and installed CLI help take precedence. Capability review is not runtime testing of every operation.
 - The package does not contain the Proxyman application, a license, credentials, captured traffic, or a hosted MCP server.
 
 ## Included skills
