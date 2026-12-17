@@ -6,10 +6,11 @@ Fetch `https://docs.proxyman.com/llms.txt` and the linked page for current steps
 |---|---|---|---|
 | Standalone Proxyman for iOS app | On-device VPN capture and Proxyman iOS certificate | Desktop MCP does not control this app; use its GUI | [Proxyman for iOS](https://docs.proxyman.com/proxyman-ios/vpn-and-proxyman-certificate) |
 | macOS host apps/browsers | System proxy/Helper Tool, host CA trust, host-scoped SSL Proxying | proxy/certificate/SSL tools; automatic/manual setup | [macOS](https://docs.proxyman.com/debug-devices/macos) |
+| macOS apps ignoring proxy settings | Direct edition, macOS 26+, Pro: Network Extension plus CA trust/SSL host | `docs://network-extension/overview`; inspect `get_network_extension_status`, then approved install/enable | [Network Extension](https://proxyman.com/docs/advanced-features/network-extension.md) |
 | Windows host | Proxyman proxy setup and Windows certificate trust | use live platform tool discovery | [Windows certificate](https://docs.proxyman.com/proxyman-windows/install-certificate) |
 | Linux host | App/system proxy plus distro trust store; use live app guidance | use live platform tool discovery | fetch current Manual Setup/platform guidance |
 | iPhone/iPad/Vision Pro device | Wi-Fi manual proxy to reachable host, device CA trust, SSL host | `docs://setup/ios-device`; `answer_setup_question` | [iOS Device](https://docs.proxyman.com/debug-devices/ios-device) |
-| iOS/iPadOS/visionOS simulator | Booted simulator certificate install and proxy override | `docs://setup/ios-simulator` | [iOS Simulator](https://docs.proxyman.com/debug-devices/ios-simulator) |
+| iOS/iPadOS/visionOS simulator | Certificate trust plus simulator proxy path | `docs://setup/ios-simulator`; `list_ios_simulators`; installer targets all booted, not a UDID | [iOS Simulator](https://docs.proxyman.com/debug-devices/ios-simulator) |
 | Apple TV/Watch | Device/simulator-specific trust and proxy path | `docs://setup/tvos-watchos` | [tvOS & watchOS](https://docs.proxyman.com/debug-devices/tvos-and-watchos) |
 | Android physical device | Wi-Fi proxy, Android/app-appropriate CA trust, SSL host | `docs://setup/android-device` | [Android Device & Emulator](https://docs.proxyman.com/debug-devices/android-device) |
 | Google APIs Android emulator | Guided script selects `adb root` path | `docs://setup/android-emulator`; `run_guided_setup` | [Automatic Android Emulator](https://docs.proxyman.com/debug-devices/android-device/automatic-script-for-android-emulator) |
@@ -49,6 +50,12 @@ Use discovery, then read only what the target needs:
 - `docs://troubleshooting/vpn`
 - `docs://troubleshooting/localhost`
 - `docs://troubleshooting/third-party-libraries`
+
+### Apple Simulator Versus Physical iPhone
+
+`list_ios_simulators` is read-only discovery, not trust inspection. `install_ios_simulator_certificate` accepts `destination` (`simulators` or `xcode_preview`) and `restart_simulators` (default false). It installs/trusts every booted simulator and has no UDID argument. When only one of several running simulators is approved, use the official manual guide or obtain separate approval to adjust the booted set; never silently affect all targets. Already-running apps need restarting; rebooting simulators is separately disruptive.
+
+Physical iPhones require profile installation and full trust on the phone plus Wi-Fi proxy routing (`proxyAddressForDevices` from `get_proxy_status`). Neither Mac CA trust nor simulator automation establishes phone trust. Atlantis is separate controlled-app instrumentation without proxy/CA setup; it does not enable modifying traffic with debugging rules.
 
 ## Selection Rules
 
