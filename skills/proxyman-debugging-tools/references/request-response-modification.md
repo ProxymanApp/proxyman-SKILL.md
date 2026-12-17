@@ -117,10 +117,12 @@ Map Remote supports HTTP to HTTPS, HTTPS to HTTP, and current documented WebSock
 
 ### Interface Boundary
 
-The reviewed MCP accepts complete `from_url` and `to_url` values plus method, subpaths, Host preservation, and optional GraphQL operation. It does not expose the reviewed CLI's separate `preserve_original_url` setting. Do not confuse:
+Discover `create_map_remote` and `update_map_remote`. Both expose `preserve_original_url` in macOS 26.7.0, alongside `from_url`, `to_url`, matching scope and `preserve_host`. Original-URL preservation defaults to false on create; omit it on update to keep the current value. Do not confuse:
 
-- **Preserve Host:** keep the original HTTP Host header while routing to another server.
-- **Preserve original URL:** retain the original displayed/request URL behavior while the routing destination changes.
+- **`preserve_host`:** keep the original HTTP Host header while routing to another server.
+- **`preserve_original_url`:** keep the original URL in captured flows and subsequent rule matching while traffic still routes to `to_url`.
+
+To route to staging but retain original-URL capture/matching, set `preserve_original_url: true` on the approved create/update; keep `preserve_host` independent according to staging's Host requirements. If the discovered schema lacks this field, use the documented GUI or installed CLI `--preserve-original-url` after leaf-help discovery; do not substitute Host preservation.
 
 If the requested behavior cannot be represented by the live MCP schema, route to the GUI or version-matched CLI help instead of approximating it.
 
