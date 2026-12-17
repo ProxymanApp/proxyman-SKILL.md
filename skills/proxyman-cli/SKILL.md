@@ -1,6 +1,6 @@
 ---
 name: "proxyman-cli"
-description: "Discover and safely use the installed proxyman-cli for proxy control, MCP state, licenses, configuration, logs, certificates, rules, and debugging-tool automation. Use for Proxyman shell commands, scripts, CLI help, or operations that MCP does not execute."
+description: "Use when working with proxyman-cli shell commands, CLI help, scripts, HTTP negotiation policy, Network Extension, proxy control, MCP state, licenses, configuration, logs, certificates, rules, or debugging-tool automation."
 ---
 
 # Proxyman CLI
@@ -56,20 +56,31 @@ The official command-line page is useful background, but installed help wins for
 The installed build may expose:
 
 - license: `activate`, `unlink`;
-- application state: `proxy`, `proxy-host`, `mcp`, `clear-session`;
+- application state: `proxy`, `proxy-host`, `mcp`, `clear-session`, `factory-reset`;
+- negotiation/capture: `http-version`, `network-extension`;
 - configuration: `export`, `import`;
 - logs: `export-log`;
 - certificates: `custom-cert`, `install-root-cert`;
 - debugging tools: Breakpoint, Map Local, Map Remote, Scripting, Block List, Allow List, Reverse Proxy, Network Condition, No Caching, DNS Spoofing, External Proxy;
 - unified rule operations under `rules`.
 
-Treat this as routing, not syntax. Read [rule automation](references/rule-automation.md) for the rule workflow.
+The macOS 26.7.0 build 260700 / CLI 1.11.0 snapshot has 26 top-level commands and 11 `rules` groups. Treat this as routing, not syntax. Read [rule automation](references/rule-automation.md) for the rule workflow. If installed help lacks a command, state that limitation and offer documented GUI/MCP or an update; do not guess aliases.
 
 ## Important Workflows
 
 ### MCP Server State
 
 Use the version-matched `mcp on`/`mcp off` hierarchy when the user wants to persistently enable or disable Proxyman's MCP server, including when the app is closed. Reload the MCP client after enabling and launch Proxyman before expecting operational tools.
+
+### HTTP Policy And Network Extension
+
+Discover `http-version status` and `http-version set` help. The policy is `http1_only` or `prefer_http2`; changing it closes active HTTP, WebSocket and SSE connections, while reapplying it does not. Prefer HTTP/2 permits fallback. Verify actual client/upstream protocols in fresh flow evidence rather than treating policy as negotiation proof.
+
+Discover `network-extension status|install|uninstall|enable|disable|retry` leaf help. Beta capture requires direct Proxyman, macOS 26+, and Pro. Installation does not enable capture. Read status before/after; accepted is not active (`captureActive` is the proof). Relay OS approval/restart `nextStep` to the user. Enable stops the system proxy; disable/uninstall closes provider connections and restoration follows Auto Override at Launch (never enabled headless). Both command families require the running app, work with MCP disabled, and return JSON.
+
+### Factory Reset
+
+`factory-reset` deletes settings and removes the root certificate, keeping the license and rules with tools off; `--include-rules` also deletes rules/user data. The open app restarts, and Keychain removal may ask for a password. Only on explicit request, confirm the exact scope immediately before execution. `--yes` skips the CLI prompt, not human authorization. Route recovery planning to `proxyman-certificates-recovery`.
 
 ### License Activation
 

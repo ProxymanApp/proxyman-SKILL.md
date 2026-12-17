@@ -1,6 +1,6 @@
 ---
 name: "proxyman-debugging-tools"
-description: "Find and explain current Proxyman debugging tools using official documentation, with GUI, MCP, and CLI workflows where supported. Use for Breakpoint, Map Local or Remote, Scripting, Compose, Repeat, Protobuf, TLS Key Logging, Reverse Proxy, Network Conditions, WebSocket, filters, exports, certificates, and other Proxyman feature guides."
+description: "Use when explaining Proxyman debugging tools, GUI/MCP/CLI feature boundaries, Breakpoint, Map Local or Remote, Scripting, Compose, Repeat, Diff, Protobuf, TLS Key Logging, HTTP/2, Network Extension, WebSocket, filters, exports, or routing."
 ---
 
 # Proxyman Debugging Tools And Documentation
@@ -13,7 +13,7 @@ Use `proxyman-traffic-debugging` when the main task is to operate MCP now. Use `
 
 For every task where current behavior matters:
 
-1. Fetch `https://docs.proxyman.com/llms.txt`.
+1. Fetch `https://proxyman.com/docs/llms.txt`.
 2. Match the user's feature or symptom to one or more official `.md` entries.
 3. Fetch the selected `.md` page directly. Do not reconstruct a page path from memory when the index provides it.
 4. Cite the public HTML URL by removing only the final `.md` from the fetched URL.
@@ -25,7 +25,7 @@ If internet access is unavailable, say that the latest page could not be verifie
 
 ## Understand Built-In MCP Documentation
 
-`search_docs`, `answer_setup_question`, `docs://search/{query}`, and the static MCP resources search Proxyman's bundled **setup and troubleshooting** knowledge base. They are version-matched and ideal for capture diagnosis, but they do not represent the full `docs.proxyman.com` catalog.
+`search_docs`, `answer_setup_question`, and `docs://search/{query}` search bundled setup/troubleshooting knowledge, not the full public catalog. Discover `resources/list` and `resources/templates/list` too: version-matched resources also document automation, HTTP/2, Network Extension, and Scripting.
 
 For a product-wide feature question, fetch the public index even if `search_docs` returns a result. For exact MCP inputs, trust `tools/list`, not the public MCP page or this skill.
 
@@ -44,7 +44,7 @@ For a product-wide feature question, fetch the public index even if `search_docs
 5. Include a concrete verification: expected flow, rule inventory, status field, response change, or exported artifact.
 6. Include rollback for persistent rules, proxy changes, certificate trust, or capture automation.
 
-If the docs describe a GUI-only feature, say so. Do not invent MCP/CLI parity.
+If the discovered interface lacks an operation, say so and offer the documented GUI or version-matched CLI alternative. Never invent parity or silently substitute Compose for Repeat. The macOS 26.7.0 (build 260700), CLI 1.11.0 snapshot supports `diff_flows`, `repeat_flows`, paused breakpoint resolution, Protobuf schema/rule operations, and opt-in WebSocket message modification; older inventories may not.
 
 ## Guide Shape
 
@@ -67,6 +67,7 @@ Skip empty interface sections rather than padding the answer.
 ## Safety
 
 - Start with read-only discovery and traffic inspection.
+- Before Repeat, Compose send, or breakpoint Execute/Cancel, identify the exact flow, destination, method, body, credentials, and side effects. Obtain explicit approval for state-changing requests (especially checkout/payment POSTs); never send merely to demonstrate a guide.
 - Obtain confirmation before changing proxy routing, trust stores, global tool state, external proxy credentials, or other applications.
 - Obtain confirmation immediately before deletes, session clearing, certificate uninstall, destructive imports, or irreversible portal actions.
 - Keep MCP redaction enabled. Warn that exported original traffic is not sanitized by MCP preview redaction.

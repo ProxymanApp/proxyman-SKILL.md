@@ -2,13 +2,13 @@
 
 This reference covers Proxyman's four main request/response modification tools. Re-fetch the current official pages before giving version-sensitive GUI steps:
 
-- [Breakpoint](https://docs.proxyman.com/advanced-features/breakpoint)
-- [HTTP Message Templates](https://docs.proxyman.com/advanced-features/breakpoint-templates)
-- [Map Local file](https://docs.proxyman.com/advanced-features/map-local)
-- [Map Local directory](https://docs.proxyman.com/advanced-features/map-local-directory)
-- [Map Remote](https://docs.proxyman.com/advanced-features/map-remote)
-- [Scripting](https://docs.proxyman.com/scripting/script)
-- [Scripting snippets](https://docs.proxyman.com/scripting/snippet-code)
+- [Breakpoint](https://proxyman.com/docs/advanced-features/breakpoint)
+- [HTTP Message Templates](https://proxyman.com/docs/advanced-features/breakpoint-templates)
+- [Map Local file](https://proxyman.com/docs/advanced-features/map-local)
+- [Map Local directory](https://proxyman.com/docs/advanced-features/map-local-directory)
+- [Map Remote](https://proxyman.com/docs/advanced-features/map-remote)
+- [Scripting](https://proxyman.com/docs/scripting/script)
+- [Scripting snippets](https://proxyman.com/docs/scripting/snippet-code)
 
 ## Choose The Smallest Tool
 
@@ -47,14 +47,16 @@ Use Breakpoint for an interactive, one-off decision. It can pause the request, r
 6. Choose the correct action:
    - **Execute** sends the edited request/response.
    - **Cancel** discards the breakpoint edit and continues the request/response.
-   - **Abort** closes the operation and returns a 503 response.
+   - **Abort** drops the connection or returns the configured error; inspect the current abort behavior instead of assuming 503.
 7. Inspect the completed flow and its Debugging Tools summary.
 
 Current official documentation exposes Raw HTTP Message editing on macOS 6.12.0 or later. Breakpoint templates are GUI-managed reusable request method/URL/header or response status/header presets; do not imply MCP/CLI template parity.
 
 ### Interface Boundary
 
-The reviewed MCP and CLI can create, update, list, enable/disable, and delete Breakpoint rules. They do not expose the live paused-message editor or Execute/Cancel/Abort actions. Keep Proxyman visible and tell the user that the actual paused edit is interactive in the GUI.
+MCP supports rule CRUD plus paused messages in macOS 26.7.0. Check `list_tool_status` and enable the Breakpoint tool with `toggle_tool` only when authorized: an enabled rule alone does not pause traffic while the tool is off. Use `list_pending_breakpoints`, then `resolve_breakpoint` on the exact returned `id` with `action: execute|cancel|abort`. Execute can edit request URL/method, response status, headers and body; multipart/form-data request bodies cannot be edited. `cancel` sends the original, not a network cancellation. Avoid `all: true` unless the user authorizes resolving every paused item. Identify side effects and obtain permission before sending a state-changing message. Inspect the completed flow afterwards and leave no unintentionally stalled clients.
+
+If these tools are absent, use the GUI paused editor. CLI rule CRUD does not resolve paused messages; do not invent a CLI Execute command.
 
 ### Troubleshooting
 
@@ -167,7 +169,7 @@ Use Mock Response mode when the script should synthesize the response without co
 ### Advanced Boundaries
 
 - Async HTTP: current docs use `$http` on macOS and built-in Axios on Windows/Linux, with a documented ten-second timeout. The inline request does not pass through Proxyman and is not affected by other debugging tools.
-- WebSocket: current Scripting can change the WebSocket URL and handshake headers, but not WebSocket message payloads.
+- WebSocket: macOS 26.7.0 supports `async function onWebsocket(context, url, request, response, message)`. It is read-only after forwarding by default: edits/returns cannot modify traffic. With explicit `modify_websocket_messages: true` on create/update, text/binary messages wait for the hook: `return message` applies edits (`message.data` for text, `message.rawData` as `Uint8Array` for binary), `return null` drops, no return sends the original; `sendToClient`/`sendToServer` inject and `abort()` closes the socket. Ping/pong/close always forward. Reconnect after adding the hook or changing the option; keep at least one handshake phase enabled and Mock Response off. WSS needs trust and SSL Proxying. Atlantis and RFC 8441 H2 WebSockets do not run this proxy hook. Errors/timeouts/oversize messages can forward originals: this is not a fail-closed security filter. Verify fresh socket `get_websocket_messages` (`script_action`) and GUI Console Log; MCP has no console-read tool. If the option/hook is absent, offer documented GUI/build alternatives; never promise payload edits from handshake-only scripting.
 - Multipart: current docs expose multipart mutation on supported macOS versions; read the versioned snippet before generating code.
 - Shared state persists across scripts in current builds until Proxyman quits or `clearSharedState()` is called. Avoid unbounded or secret-bearing state.
 - Environment variables require the user to allow script access in Proxyman. Never log secret environment values or include them in agent-visible output.
@@ -189,16 +191,7 @@ The reviewed MCP can create/update a script and Mock Response setting and valida
 
 ## Interaction And Ordering
 
-The reviewed core evaluates these rule families in this priority: **Map Local, Map Remote, Scripting, Breakpoint**. This priority is selection and composition behavior, not a reason to create overlapping rules casually.
-
-- Map Local takes precedence over Map Remote for the same request.
-- A Map Local or Map Remote match can be combined with Scripting or Breakpoint in the reviewed behavior.
-- Scripting can be followed by Breakpoint; when both are retained, the breakpoint sees the scripted request/response.
-- After Map Remote, subsequent Scripting or Breakpoint matching normally uses the mapped URL unless the rule preserves the original URL behavior.
-- If Map Local/Map Remote, Scripting, and Breakpoint all overlap, do not assume every matching rule runs. The reviewed selection path may retain Scripting instead of Breakpoint for that branch.
-- Map Local and Scripting Mock Response can bypass the upstream. Map Remote still connects to an upstream, but a different one.
-
-This ordering is version-sensitive implementation behavior. After an app update, verify it with a fresh flow's ordered Debugging Tools summary and the observed request/response before relying on a multi-rule chain.
+Avoid overlapping rules unless the user needs a chain. Map Local and Scripting Mock Response can bypass the upstream; Map Remote connects to a different upstream. Do not promise a private rule-selection priority or that every overlapping rule runs. Use current public docs and a fresh flow's ordered Debugging Tools summary, final URL and response to establish the observed chain. Record and restore each changed rule/tool state.
 
 ## Verification And Cleanup
 
